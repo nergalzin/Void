@@ -194,6 +194,18 @@ ContentPage {
                 }
 
                 ConfigSwitch {
+                    buttonIcon: "reset_image"
+                    text: Translation.tr("Update thumbnails automatically")
+                    checked: Config.options.wallpaperSelector.autoThumbnails
+                    onCheckedChanged: {
+                        Config.options.wallpaperSelector.autoThumbnails = checked;
+                    }
+                    StyledToolTip {
+                        text: Translation.tr("When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.")
+                    }
+                }
+
+                ConfigSwitch {
                     buttonIcon: "preview"
                     text: Translation.tr("Preview wallpaper")
                     checked: Config.options.background.enableWallpaperPreview
@@ -259,6 +271,56 @@ ContentPage {
                     stepSize: 5
                     onValueChanged: {
                         Config.options.wallpaperSelector.changeInterval = value * 60000;
+                    }
+                }
+
+                ConfigSwitch {
+                    buttonIcon: "playlist_play"
+                    text: Translation.tr("Rotate only my selected images")
+                    checked: Config.options.wallpaperSelector.rotation.enabled
+                    onCheckedChanged: {
+                        Config.options.wallpaperSelector.rotation.enabled = checked;
+                    }
+                    StyledToolTip {
+                        text: Translation.tr("Right-click an image in the wallpaper selector (or Ctrl+click) to add it to the rotation.\nThe interval above sets how often it changes. Without selected images, the whole folder is used.")
+                    }
+                }
+
+                ConfigSelectionArray {
+                    enabled: Config.options.wallpaperSelector.rotation.enabled
+                    text: Translation.tr("Rotation order")
+                    icon: "swap_vert"
+                    currentValue: Config.options.wallpaperSelector.rotation.order
+                    options: [
+                        { "displayName": Translation.tr("Random"),     "icon": "shuffle", "value": "random" },
+                        { "displayName": Translation.tr("Sequential"), "icon": "repeat",  "value": "sequential" },
+                    ]
+                    onSelected: newValue => {
+                        Config.options.wallpaperSelector.rotation.order = newValue
+                    }
+                }
+
+                ConfigRow {
+                    Layout.leftMargin: 8
+                    Layout.rightMargin: 8
+                    spacing: 8
+                    StyledText {
+                        Layout.fillWidth: true
+                        text: Translation.tr("%1 images selected").arg(Wallpapers.rotationImages.length)
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: Appearance.colors.colSubtext
+                    }
+                    RippleButtonWithIcon {
+                        enabled: Wallpapers.rotationImages.length > 0
+                        materialIcon: "skip_next"
+                        mainText: Translation.tr("Next now")
+                        onClicked: Wallpapers.rotateNext()
+                    }
+                    RippleButtonWithIcon {
+                        enabled: Wallpapers.rotationImages.length > 0
+                        materialIcon: "clear_all"
+                        mainText: Translation.tr("Clear selection")
+                        onClicked: Wallpapers.setRotationImages([])
                     }
                 }
 

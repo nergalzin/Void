@@ -1208,5 +1208,16 @@
   "Charging bolt": "Charging bolt",
   "Magnification": "Magnification",
   "Magnification amount": "Magnification amount",
-  "Magnification amount (%)": "Magnification amount (%)"
+  "Magnification amount (%)": "Magnification amount (%)",
+  "Rotate only my selected images": "Rotate only my selected images",
+  "Right-click an image in the wallpaper selector (or Ctrl+click) to add it to the rotation.\nThe interval above sets how often it changes. Without selected images, the whole folder is used.": "Right-click an image in the wallpaper selector (or Ctrl+click) to add it to the rotation.\nThe interval above sets how often it changes. Without selected images, the whole folder is used.",
+  "Rotation order": "Rotation order",
+  "Sequential": "Sequential",
+  "%1 images selected": "%1 images selected",
+  "Next now": "Next now",
+  "Clear selection": "Clear selection",
+  "Add to rotation": "Add to rotation",
+  "Remove from rotation": "Remove from rotation",
+  "Update thumbnails automatically": "Update thumbnails automatically",
+  "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.": "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away."
 }

@@ -61,7 +61,8 @@ generate_thumbnail() {
     hash="$(md5 "$uri")"
     local out="$CACHE_DIR/$hash.png"
     mkdir -p "$CACHE_DIR"
-    if [ -f "$out" ]; then
+    # Up to date: the thumbnail exists and is newer than the source image
+    if [ -f "$out" ] && [ ! "$abs_path" -nt "$out" ]; then
         return
     fi
     magick "$abs_path" -resize "${THUMBNAIL_SIZE}x${THUMBNAIL_SIZE}" "$out"
@@ -115,9 +116,14 @@ case "$MODE" in
             echo "Directory not found: $TARGET"
             exit 2
         fi
+        # Cap the parallel jobs: a big folder must not start hundreds of magick at once
+        max_jobs="$(nproc 2>/dev/null || echo 4)"
         for f in "$TARGET"/*; do
             [ -f "$f" ] || continue
             generate_thumbnail "$f" &
+            while [ "$(jobs -rp | wc -l)" -ge "$max_jobs" ]; do
+                wait -n || true
+            done
         done
         wait
         ;;

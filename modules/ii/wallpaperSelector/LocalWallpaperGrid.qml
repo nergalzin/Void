@@ -140,6 +140,8 @@ Item {
 
         property string targetPath: ""
         property int targetIndex: -1
+        property bool targetIsDir: false
+        readonly property bool targetInRotation: Wallpapers.isInRotation(targetPath)
         property real targetX: 0
         property real targetY: 0
         property real targetWidth: grid.cellWidth
@@ -249,6 +251,7 @@ Item {
                         colBackground: Appearance.colors.colErrorContainer
                         onClicked: {
                             contextMenu.open = false;
+                            Wallpapers.removeFromRotation(contextMenu.targetPath);
                             deleteProc.deleteFile(contextMenu.targetPath);
                         }
                         contentItem: MaterialSymbol {
@@ -258,6 +261,24 @@ Item {
                             color: Appearance.colors.colOnErrorContainer
                         }
                         StyledToolTip { text: Translation.tr("Delete wallpaper") }
+                    }
+
+                    RippleButton {
+                        visible: !contextMenu.targetIsDir
+                        implicitWidth: 32; implicitHeight: 32
+                        buttonRadius: height / 2
+                        colBackground: contextMenu.targetInRotation ? Appearance.colors.colPrimary : Appearance.colors.colSecondaryContainer
+                        onClicked: {
+                            Wallpapers.toggleRotation(contextMenu.targetPath);
+                            contextMenu.open = false;
+                        }
+                        contentItem: MaterialSymbol {
+                            anchors.centerIn: parent
+                            text: contextMenu.targetInRotation ? "playlist_remove" : "playlist_add"
+                            iconSize: Appearance.font.pixelSize.normal
+                            color: contextMenu.targetInRotation ? Appearance.colors.colOnPrimary : Appearance.colors.colOnSecondaryContainer
+                        }
+                        StyledToolTip { text: contextMenu.targetInRotation ? Translation.tr("Remove from rotation") : Translation.tr("Add to rotation") }
                     }
 
                     RippleButton {
@@ -471,6 +492,32 @@ Item {
                 }
             }
 
+            // Badge: image is part of the rotation
+            Rectangle {
+                // Position in the rotation (1-based): the order the images come up in "Sequential" mode
+                readonly property int rotationPosition: delegateCell.modelData.fileIsDir ? -1
+                    : Wallpapers.rotationImages.indexOf(FileUtils.trimFileProtocol(delegateCell.modelData.filePath)) + 1
+                visible: rotationPosition > 0
+                z: 3
+                anchors {
+                    top: parent.top
+                    right: parent.right
+                    topMargin: Appearance.sizes.wallpaperSelectorItemMargins + Appearance.sizes.wallpaperSelectorItemPadding + 6
+                    rightMargin: Appearance.sizes.wallpaperSelectorItemMargins + Appearance.sizes.wallpaperSelectorItemPadding + 6
+                }
+                width: Math.max(24, badgeNumber.implicitWidth + 12); height: 24
+                radius: height / 2
+                color: Appearance.colors.colPrimary
+                StyledText {
+                    id: badgeNumber
+                    anchors.centerIn: parent
+                    text: parent.rotationPosition
+                    font.pixelSize: Appearance.font.pixelSize.small
+                    font.weight: Font.Bold
+                    color: Appearance.colors.colOnPrimary
+                }
+            }
+
             // Drop target indicator
             Rectangle {
                 anchors.fill: parent
@@ -528,7 +575,12 @@ Item {
                         contextMenu.targetY = pos.y;
                         contextMenu.targetPath = delegateCell.modelData.filePath;
                         contextMenu.targetIndex = delegateCell.index;
+                        contextMenu.targetIsDir = delegateCell.modelData.fileIsDir ?? false;
                         contextMenu.open = true;
+                        return;
+                    }
+                    if (!root.isDragging && !dragInitiated && (mouse.modifiers & Qt.ControlModifier) && !delegateCell.modelData.fileIsDir) {
+                        Wallpapers.toggleRotation(delegateCell.modelData.filePath);
                         return;
                     }
                     if (root.isDragging) {

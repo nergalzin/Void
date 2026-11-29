@@ -1040,6 +1040,12 @@ Singleton {
                 property int columns: 4
                 property bool closeAfterSelection: true
                 property int changeInterval: 0 
+                property bool autoThumbnails: true // build missing/outdated thumbnails of the open folder by itself
+                property JsonObject rotation: JsonObject { // rotate through images picked by the user instead of the whole folder
+                    property bool enabled: false
+                    property string order: "random" // "random" or "sequential"
+                    property list<string> images: []
+                }
                 property string sortMode: "time"
                 property string wallhavenApiKey: "" // fallback; keyring ("/wallhaven <key>") takes precedence
                 property string wallhavenCategories: "111"

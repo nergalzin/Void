@@ -114,6 +114,61 @@ Singleton {
         if (filePath) root.select(filePath, darkMode);
     }
 
+    // ─── Rotation of user-selected images ───
+    readonly property var rotationImages: Config.options.wallpaperSelector.rotation.images
+    readonly property bool rotationActive: Config.options.wallpaperSelector.rotation.enabled && rotationImages.length > 0
+
+    function isInRotation(path) {
+        return rotationImages.includes(FileUtils.trimFileProtocol(path));
+    }
+
+    function setRotationImages(list) {
+        Config.options.wallpaperSelector.rotation.images = list;
+    }
+
+    function toggleRotation(path) {
+        const clean = FileUtils.trimFileProtocol(path);
+        if (!clean) return;
+        const list = rotationImages.slice();
+        const idx = list.indexOf(clean);
+        if (idx >= 0) list.splice(idx, 1);
+        else list.push(clean);
+        setRotationImages(list);
+    }
+
+    function removeFromRotation(path) {
+        const clean = FileUtils.trimFileProtocol(path);
+        if (rotationImages.includes(clean)) setRotationImages(rotationImages.filter(p => p !== clean));
+    }
+
+    function rotateNext() {
+        const list = rotationImages.slice();
+        if (list.length === 0) return;
+        const current = FileUtils.trimFileProtocol(Config.options.background.wallpaperPath);
+        let next = "";
+        if (Config.options.wallpaperSelector.rotation.order === "sequential") {
+            next = list[(list.indexOf(current) + 1) % list.length];
+        } else {
+            const candidates = list.filter(p => p !== current);
+            if (candidates.length === 0) return;
+            next = candidates[Math.floor(Math.random() * candidates.length)];
+        }
+        if (next && next !== current) root.apply(next);
+    }
+
+    // Timer lives here (not in Background.qml, which is instantiated once per monitor).
+    function changeNow() {
+        if (rotationActive) rotateNext();
+        else if (folderModel.count > 0) randomFromCurrentFolder();
+    }
+
+    Timer {
+        interval: Config.options.wallpaperSelector.changeInterval
+        running: Config.ready && Config.options.wallpaperSelector.changeInterval > 0
+        repeat: true
+        onTriggered: root.changeNow()
+    }
+
     function getRandomWallpaperPath(excludePath = "") {
         const count = wallpaperModel.count > 0 ? wallpaperModel.count : folderModel.count;
         if (count === 0) return "";

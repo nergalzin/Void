@@ -51,14 +51,50 @@ MouseArea {
         { hex: "999999", name: Translation.tr("Grayscale"), q: "000000,999999,cccccc,ffffff,424153" }
     ]
 
-    function updateThumbnails() {
+    function currentThumbnailSizeName() {
         const item = gridLoader.item;
         const totalImageMargin = (Appearance.sizes.wallpaperSelectorItemMargins + Appearance.sizes.wallpaperSelectorItemPadding) * 2;
         const cellW = item?.cellWidth ?? (wallpaperGridBackground.width / root.columns);
         const cellH = item?.cellHeight ?? (cellW / root.previewCellAspectRatio);
-        const thumbnailSizeName = Images.thumbnailSizeNameForDimensions(cellW - totalImageMargin, cellH - totalImageMargin);
+        return Images.thumbnailSizeNameForDimensions(cellW - totalImageMargin, cellH - totalImageMargin);
+    }
+
+    // Used after downloading an online wallpaper: jumps to the Wallpapers folder and builds its thumbnails.
+    function updateThumbnails() {
+        const thumbnailSizeName = root.currentThumbnailSizeName();
         Wallpapers.setDirectory(`${Directories.pictures}/Wallpapers`);
         Qt.callLater(() => Wallpapers.generateThumbnail(thumbnailSizeName));
+    }
+
+    // Automatic: only creates missing/outdated thumbnails of the folder being shown,
+    // without leaving it. The generator skips thumbnails that are already up to date,
+    // so running it on every visit is cheap.
+    function autoUpdateThumbnails() {
+        if (!Config.options.wallpaperSelector.autoThumbnails) return;
+        root.refreshThumbnails();
+    }
+
+    // F5: same job, on demand (works even with the automatic mode turned off).
+    function refreshThumbnails() {
+        if (root.source !== "local" || !GlobalStates.wallpaperSelectorOpen) return;
+        if (Wallpapers.thumbnailGenerationRunning) { autoThumbnailsTimer.restart(); return; }
+        Wallpapers.generateThumbnail(root.currentThumbnailSizeName());
+    }
+
+    Timer {
+        id: autoThumbnailsTimer
+        interval: 1200 // lets the folder finish loading and batches several new files into one run
+        onTriggered: root.autoUpdateThumbnails()
+    }
+    Component.onCompleted: autoThumbnailsTimer.restart()
+    onSourceChanged: if (root.source === "local") autoThumbnailsTimer.restart()
+    Connections {
+        target: Wallpapers
+        function onEffectiveDirectoryChanged() { autoThumbnailsTimer.restart() }
+    }
+    Connections {
+        target: Wallpapers.folderModel
+        function onCountChanged() { autoThumbnailsTimer.restart() } // a file was added or removed
     }
 
     function handleFilePasting(event) {
@@ -109,6 +145,9 @@ MouseArea {
         if (event.key === Qt.Key_Escape) {
             Wallpapers.stopPreview();
             GlobalStates.wallpaperSelectorOpen = false;
+            event.accepted = true;
+        } else if (event.key === Qt.Key_F5) {
+            root.refreshThumbnails();
             event.accepted = true;
         } else if ((event.modifiers & Qt.ControlModifier) && event.key === Qt.Key_V) {
             root.handleFilePasting(event);
@@ -656,14 +695,6 @@ MouseArea {
                                         text: root.useDarkMode
                                             ? Translation.tr("Switch to light mode")
                                             : Translation.tr("Switch to dark mode")
-                                    }
-                                }
-                                IconToolbarButton {
-                                    implicitWidth: height
-                                    onClicked: root.updateThumbnails()
-                                    text: "reset_image"
-                                    StyledToolTip {
-                                        text: Translation.tr("Update thumbnails")
                                     }
                                 }
                                 IconToolbarButton {

@@ -1149,5 +1149,16 @@
   "File search: type / followed by a path or name": "Busca de arquivos: digite / seguido de um caminho ou nome",
   "Lists folders and files on this PC only. With this on, / also lists files before the launcher actions": "Lista só pastas e arquivos deste PC. Com isto ligado, o / também mostra arquivos antes das ações do launcher",
   "Open typed websites directly (example.com)": "Abrir sites digitados direto (exemplo.com)",
-  "Selection rectangle when dragging on the desktop": "Retângulo de seleção ao arrastar no desktop"
+  "Selection rectangle when dragging on the desktop": "Retângulo de seleção ao arrastar no desktop",
+  "Rotate only my selected images": "Alternar só entre as imagens que eu selecionei",
+  "Right-click an image in the wallpaper selector (or Ctrl+click) to add it to the rotation.\nThe interval above sets how often it changes. Without selected images, the whole folder is used.": "Clique com o botão direito numa imagem do seletor de wallpapers (ou Ctrl+clique) para adicioná-la à rotação.\nO intervalo acima define a frequência da troca. Sem imagens selecionadas, a pasta inteira é usada.",
+  "Rotation order": "Ordem da rotação",
+  "Sequential": "Sequencial",
+  "%1 images selected": "%1 imagens selecionadas",
+  "Next now": "Próxima agora",
+  "Clear selection": "Limpar seleção",
+  "Add to rotation": "Adicionar à rotação",
+  "Remove from rotation": "Remover da rotação",
+  "Update thumbnails automatically": "Atualizar miniaturas automaticamente",
+  "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.": "Ao abrir o seletor de wallpapers, ou ao trocar de pasta, as miniaturas que faltam ou estão desatualizadas são criadas em segundo plano.\nPressione F5 no seletor para atualizá-las na hora."
 }
