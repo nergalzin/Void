@@ -1659,6 +1659,15 @@ ContentPage {
                             Config.options.background.showSnapLines = checked;
                         }
                     }
+                    ConfigSwitch {
+                        Layout.fillWidth: true
+                        buttonIcon: "select"
+                        text: Translation.tr("Selection rectangle when dragging on the desktop")
+                        checked: Config.options.background.selectionRectangle
+                        onCheckedChanged: {
+                            Config.options.background.selectionRectangle = checked;
+                        }
+                    }
                 }
             }
         }

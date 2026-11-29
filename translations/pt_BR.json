@@ -1148,5 +1148,6 @@
   "Open directly in browser": "Abrir direto no navegador",
   "File search: type / followed by a path or name": "Busca de arquivos: digite / seguido de um caminho ou nome",
   "Lists folders and files on this PC only. With this on, / also lists files before the launcher actions": "Lista só pastas e arquivos deste PC. Com isto ligado, o / também mostra arquivos antes das ações do launcher",
-  "Open typed websites directly (example.com)": "Abrir sites digitados direto (exemplo.com)"
+  "Open typed websites directly (example.com)": "Abrir sites digitados direto (exemplo.com)",
+  "Selection rectangle when dragging on the desktop": "Retângulo de seleção ao arrastar no desktop"
 }

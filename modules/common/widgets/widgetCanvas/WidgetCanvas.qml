@@ -112,8 +112,18 @@ MouseArea {
         root.groupDragMemberStarts = []
     }
 
+    // With widgets locked the rectangle is only visual (it selects nothing),
+    // like dragging on an empty file-manager desktop.
+    readonly property bool selectsWidgets: !Config.options.background.widgetsLocked
+
     onPressed: (mouse) => {
-        if (Config.options.background.widgetsLocked) return
+        if (!root.selectsWidgets) {
+            if (!Config.options.background.selectionRectangle || GlobalStates.screenLocked) return
+            root.selecting = true
+            root.selectionStartPoint = Qt.point(mouse.x, mouse.y)
+            root.selectionRect = Qt.rect(mouse.x, mouse.y, 0, 0)
+            return
+        }
         GlobalStates.desktopWidgetKeyboardFocus = true 
         root.forceActiveFocus() 
         root.selecting = true
@@ -135,12 +145,13 @@ MouseArea {
         const rectW = Math.abs(mouse.x - startX)
         const rectH = Math.abs(mouse.y - startY)
         root.selectionRect = Qt.rect(rectX, rectY, rectW, rectH)
-        root.selectWithinRect(root.selectionRect)
+        if (root.selectsWidgets) root.selectWithinRect(root.selectionRect)
     }
 
     onReleased: {
         root.selecting = false
     }
+    onCanceled: root.selecting = false
 
     Repeater {
         id: crossRepeater
@@ -216,7 +227,7 @@ MouseArea {
 
     Rectangle {
         id: selectionRectVisual
-        visible: root.selecting
+        visible: root.selecting && root.selectionRect.width + root.selectionRect.height > 3
         x: root.selectionRect.x
         y: root.selectionRect.y
         width: root.selectionRect.width
