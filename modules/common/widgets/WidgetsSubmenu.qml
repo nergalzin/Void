@@ -76,10 +76,12 @@ Item {
                 buttonIcon: modelData.icon
                 text: modelData.name
                 checked: Config.options.background.widgets[modelData.key].enable
-                onCheckedChanged: Config.options.background.widgets[modelData.key].enable = checked
                 // A widget added while positions are locked could not be dragged: unlock on add
-                onClicked: {
-                    checked = !checked
+                // (no onClicked override: ConfigSwitch already toggles `checked` on click)
+                onCheckedChanged: {
+                    const entry = Config.options.background.widgets[modelData.key]
+                    if (entry.enable === checked) return
+                    entry.enable = checked
                     if (checked && Config.options.background.widgetsLocked)
                         Config.options.background.widgetsLocked = false
                 }
