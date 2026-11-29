@@ -7,6 +7,11 @@ from typing import Dict, List, Optional
 
 HIDE_MARKERS = ["[hidden]", "# [hidden]"]
 
+# Shell actions that do nothing in Void (it only ships the "ii" panel family).
+# Binds that trigger them stay out of the cheatsheet even if a config file
+# restored by an installer or an update still contains them.
+HIDDEN_ACTIONS = ["quickshell:panelFamilyCycle"]
+
 parser = argparse.ArgumentParser(description='Hyprland Lua keybind reader')
 parser.add_argument('--path', type=str, default="$HOME/.config/hypr/hyprland/keybinds.lua")
 args = parser.parse_args()
@@ -86,6 +91,9 @@ def parse_lua_bind(line: str, override_comment: str = "") -> Optional[KeyBinding
     comment    = override_comment or (desc_match.group(1) if desc_match else "")
 
     if is_hidden(rest) or is_hidden(comment):
+        return None
+
+    if any(action in rest for action in HIDDEN_ACTIONS):
         return None
 
     # Extract dispatcher name
