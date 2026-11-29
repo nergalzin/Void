@@ -80,7 +80,6 @@ ColumnLayout {
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.apply("clear")
             }
-            StyledToolTip { text: Translation.tr("Automatic (from the wallpaper)") }
         }
 
         Repeater {
@@ -107,7 +106,6 @@ ColumnLayout {
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.apply(chip.modelData.hex)
                 }
-                StyledToolTip { text: chip.modelData.hex.toUpperCase() }
             }
         }
     }
