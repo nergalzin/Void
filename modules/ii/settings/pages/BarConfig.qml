@@ -704,7 +704,7 @@ ContentPage {
                 }
                 ConfigSwitch {
                     enabled: !page.defaultWorkspacesDesign
-                    buttonIcon: "capsule"; text: Translation.tr("Workspaces on a capsule")
+                    buttonIcon: "pill"; text: Translation.tr("Workspaces on a capsule")
                     checked: Config.options.bar.workspaces.capsule
                     onCheckedChanged: { Config.options.bar.workspaces.capsule = checked; }
                     StyledToolTip {
