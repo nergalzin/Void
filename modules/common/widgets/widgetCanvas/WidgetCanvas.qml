@@ -235,6 +235,8 @@ MouseArea {
         color: Qt.rgba(Appearance.colors.colPrimary.r, Appearance.colors.colPrimary.g, Appearance.colors.colPrimary.b, 0.15)
         border.width: 1
         border.color: Appearance.colors.colPrimary
+        // Rounded like Dolphin's rubber band; never more than half the short side
+        radius: Math.min(6, Math.min(width, height) / 2)
         z: 9999
     }
 
