@@ -220,6 +220,10 @@ ContentPage {
                 }
             }
 
+            WallpaperAccentPicker {
+                Layout.fillWidth: true
+            }
+
             ConfigRow {
                 ConfigSwitch {
                     buttonIcon: "motion_mode"
