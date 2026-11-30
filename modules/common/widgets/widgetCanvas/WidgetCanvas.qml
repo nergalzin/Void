@@ -76,6 +76,8 @@ MouseArea {
 
     function selectWithinRect(rect) {
         for (const widget of root.registeredWidgets) {
+            // Disabled widgets (e.g. the visualizer band) ignore the pointer, so they aren't selectable either
+            if (!widget.enabled) { widget.selected = false; continue }
             const widgetRect = Qt.rect(widget.x, widget.y, widget.width, widget.height)
             widget.selected = root.rectsIntersect(rect, widgetRect)
         }

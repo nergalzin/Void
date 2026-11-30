@@ -32,6 +32,9 @@ AbstractBackgroundWidget {
     y: isRing ? targetY : screenHeight - implicitHeight
     draggable: isRing && placementStrategy === "free" && !Config.options.background.widgetsLocked
     hoverEnabled: isRing
+    // The band styles span the whole screen width at the bottom. They have nothing to drag or click,
+    // so let the pointer fall through to the canvas (otherwise the selection rectangle can't start there).
+    enabled: isRing
 
     function restoreXYBinding() {
         root.x = Qt.binding(() => root.isRing ? root.targetX : 0);
