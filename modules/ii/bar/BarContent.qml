@@ -26,13 +26,12 @@ Item {
     readonly property real centerPillX: centerPill.x
     readonly property real centerPillWidth: centerPill.width
     readonly property bool isPanel: Config.options.bar.cornerStyle === 5
-    readonly property var diLeftWidgets:  filterLayout(Config.options.bar.dynamicIsland.leftWidgets ?? [])
-    readonly property var diRightWidgets: filterLayout(Config.options.bar.dynamicIsland.rightWidgets ?? [])
 
     readonly property bool trayHasItems: SystemTray.items.values.length > 0
 
     function filterLayout(layout) {
-        return layout.filter(name => (name !== "sysTray" || trayHasItems)
+        return layout.filter(name => name !== "dynamicIsland" // removed widget: ignore leftovers in old configs
+            && (name !== "sysTray" || trayHasItems)
             && (name !== "controllerBattery" || PeripheralBattery.controllers.length > 0))
     }
 
@@ -56,7 +55,7 @@ Item {
 
     function shouldPaintMaterialPill(name) {
         if (!root.materialLook) return false;
-        const blacklist = ["workspaces", "divisor", "powerButton", "leftSidebarButton", "activeWindow", "dynamicIsland", "avatar"];
+        const blacklist = ["workspaces", "divisor", "powerButton", "leftSidebarButton", "activeWindow", "avatar"];
         if (blacklist.includes(name)) {
             return false;
         }
@@ -162,10 +161,8 @@ Item {
         visible: centerOnly && Config.options.bar.showBackground && Config.options.bar.cornerStyle !== 2 
         anchors.verticalCenter: parent.verticalCenter
         anchors.horizontalCenter: parent.horizontalCenter
-        width: GlobalStates.dynamicIslandEnabled
-            ? (Config.options.bar.cornerStyle === 1 ? middleRow.implicitWidth + 8 : middleRow.implicitWidth - 4)
-            : middleRow.implicitWidth + 10
-        height: GlobalStates.dynamicIslandEnabled ? parent.height : parent.height - (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut * 2 : 0)
+        width: middleRow.implicitWidth + 10
+        height: parent.height - (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut * 2 : 0)
         color: root.useTabWrapper ? "transparent" : Config.options.bar.followFrameColor 
             ? Appearance.getColorFromName(Config.options.bar.frameColor)
             : Appearance.colors.colUiBackground
@@ -343,26 +340,6 @@ Item {
             width: root.useTabWrapper ? (centerMaterialPill.width + (root.hasTabs && root.effectiveMiddleLayout.length > 0 ? (centerLeftOutwardCorner.implicitSize + centerRightOutwardCorner.implicitSize) : 0)) : middleRow.implicitWidth
             height: parent.height
 
-            // Dynamic Island — left
-            Loader {
-                id: diLeftWidget
-                anchors.right: absoluteCenter.left
-                anchors.rightMargin: 8
-                anchors.verticalCenter: absoluteCenter.verticalCenter
-                active: Config.options.bar.dynamicIsland.leftWidget !== "none" && GlobalStates.dynamicIslandEnabled
-                source: active ? root.getWidgetUrl(Config.options.bar.dynamicIsland.leftWidget) : ""
-            }
-
-            // Dynamic Island — right
-            Loader {
-                id: diRightWidget
-                anchors.left: absoluteCenter.right
-                anchors.leftMargin: 8
-                anchors.verticalCenter: absoluteCenter.verticalCenter
-                active: Config.options.bar.dynamicIsland.rightWidget !== "none" && GlobalStates.dynamicIslandEnabled
-                source: active ? root.getWidgetUrl(Config.options.bar.dynamicIsland.rightWidget) : ""
-            }
-
             RoundCorner {
                 id: centerLeftOutwardCorner
                 visible: root.hasTabs && root.effectiveMiddleLayout.length > 0
@@ -405,7 +382,6 @@ Item {
                             Layout.fillHeight: true
                             currentIndex: index
                             widgetName: modelData
-                            paintBackground: modelData !== "dynamicIsland"
                             totalCount: root.effectiveMiddleLayout.length
                             paintMaterialPill: root.shouldPaintMaterialPill(modelData)
                             bgColor: root.getMaterialPillColor(modelData)
@@ -454,7 +430,6 @@ Item {
                         Layout.fillHeight: true
                         currentIndex: index
                         widgetName: modelData
-                        paintBackground: modelData !== "dynamicIsland"
                         totalCount: root.effectiveMiddleLayout.length
                         paintMaterialPill: root.shouldPaintMaterialPill(modelData)
                         bgColor: root.getMaterialPillColor(modelData)

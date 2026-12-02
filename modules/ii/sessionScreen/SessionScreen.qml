@@ -14,9 +14,7 @@ import Quickshell.Hyprland
 Scope {
     id: root
 
-    property string focusedScreenName: WM.compositor === "niri"
-        ? (NiriBackend.focusedMonitor?.name ?? "")
-        : (Hyprland.focusedMonitor?.name ?? "")
+    property string focusedScreenName: Hyprland.focusedMonitor?.name ?? ""
 
     property var focusedScreen: Quickshell.screens.find(s => s.name === root.focusedScreenName)
         ?? Quickshell.screens[0]
@@ -321,11 +319,7 @@ Scope {
         description: "Toggles session screen on press"
 
         onPressed: {
-            if (Config.options.bar.layouts.middleLayout.includes("dynamicIsland")) {
-                GlobalStates.diSessionOpen = !GlobalStates.diSessionOpen;
-            } else {
-                GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
-            }
+            GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
         }
     }
 

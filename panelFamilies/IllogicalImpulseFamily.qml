@@ -50,6 +50,5 @@ Scope {
     PanelLoader { component: Settings {} }
     PanelLoader { component: DesktopMenu {} }
     PanelLoader { extraCondition: GlobalStates.dropShelfOpen; component: DropShelfPanel {} }
-    PanelLoader { component: NiriBackdrop {} }
     PanelLoader { component: ScreenFrame {} }
 }

@@ -116,19 +116,13 @@ LockScreen {
                 } else if (Config.options.background.lockWall !== "") {
                     MaterialThemeLoader.useLockTheme()
                 }
-                
-                if (WM.compositor === "niri") {
-                    return;
-                }
 
                 root.pushWorkspaces()
             } else {
                 if (Config.options.background.lockWall !== "") {
                     MaterialThemeLoader.useLiveTheme()
                 }
-                if (WM.compositor !== "niri") {
-                    restoreTimer.start()
-                }
+                restoreTimer.start()
             }
         }
     }

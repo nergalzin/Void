@@ -56,21 +56,8 @@ NestableObject {
         return root.getWorkspaceId(root.group, index)
     }
 
-    function _niriRealId(number) {
-        const ws = WM.workspaces.find(w => w.output === root.monitorName && w.idx === number)
-        return ws?.id ?? null
-    }
-
     function biggestWindowForNumber(number) {
-        if (WM.compositor === "hyprland")
-            return HyprlandData.biggestWindowForWorkspace(number)
-
-        const realId = root._niriRealId(number)
-        if (realId === null) return null
-        const winsInWs = WM.windowList.filter(w => w.workspaceId === realId)
-        if (winsInWs.length === 0) return null
-        const win = winsInWs.find(w => w.focused) ?? winsInWs[0]
-        return { class: win.appId, title: win.title, id: win.id }
+        return HyprlandData.biggestWindowForWorkspace(number)
     }
 
     function updateWorkspaceOccupied() {
@@ -98,13 +85,6 @@ NestableObject {
                 const thisWorkspaceId = getWorkspaceId(root.group, i);
                 newOccupied[i] = occupiedWsIds.has(thisWorkspaceId);
             }
-        } else {
-            const winList = WM.windowList || [];
-            for (let i = 0; i < count; i++) {
-                const number = getWorkspaceId(root.group, i);
-                const realId = root._niriRealId(number);
-                newOccupied[i] = (realId !== null) && winList.some(w => w.workspaceId === realId);
-            }
         }
         root.occupied = newOccupied;
     }
@@ -129,18 +109,6 @@ NestableObject {
     Connections {
         target: HyprlandData
         enabled: WM.compositor === "hyprland"
-        function onWindowListChanged() {
-            root.updateWorkspaceOccupied()
-        }
-    }
-
-    // Niri
-    Connections {
-        target: WM
-        enabled: WM.compositor !== "hyprland"
-        function onWorkspacesChanged() {
-            root.updateWorkspaceOccupied()
-        }
         function onWindowListChanged() {
             root.updateWorkspaceOccupied()
         }

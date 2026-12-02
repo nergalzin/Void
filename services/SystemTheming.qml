@@ -64,12 +64,10 @@ Singleton {
         Quickshell.execDetached(["bash", `${root.scriptDir}/set-gtk-theme.sh`, theme])
     }
 
-    // Writes every cursor sink: gsettings + ~/.icons/default + niri (qssettings/shell.kdl)
+    // Writes every cursor sink: gsettings + ~/.icons/default
     function applyCursorTheme(theme, size) {
         root.currentCursorTheme = theme
         root.currentCursorSize = size
-        NiriConfig.options.cursor.theme = theme
-        NiriConfig.options.cursor.size = size
         if (theme !== "")
             Quickshell.execDetached(["bash", `${root.scriptDir}/set-cursor-theme.sh`, theme, String(size)])
     }

@@ -17,12 +17,7 @@ Singleton {
     }
 
     function lock() {
-        if (WM.compositor === "niri") {
-            // Target this running shell by its own path, whatever the install folder is called
-            Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "lock", "activate"]);
-        } else {
-            Quickshell.execDetached(["loginctl", "lock-session"]);
-        }
+        Quickshell.execDetached(["loginctl", "lock-session"]);
     }
 
     function suspend() {
@@ -31,11 +26,7 @@ Singleton {
 
     function logout() {
         closeAllWindows();
-        if (WM.compositor === "niri") {
-            Quickshell.execDetached(["niri", "msg", "action", "quit"]);
-        } else {
-            Quickshell.execDetached(["pkill", "-i", "Hyprland"]);
-        }
+        Quickshell.execDetached(["pkill", "-i", "Hyprland"]);
     }
 
     function launchTaskManager() {

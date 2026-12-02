@@ -84,24 +84,8 @@ toggle_microphone() {
     fi
 }
 
-detect_compositor() {
-    local combined
-    combined="$(echo "${XDG_CURRENT_DESKTOP:-} ${XDG_SESSION_DESKTOP:-}" | tr '[:upper:]' '[:lower:]')"
-    if [[ "$combined" == *"niri"* ]]; then
-        echo "niri"
-    elif [[ "$combined" == *"hyprland"* ]]; then
-        echo "hyprland"
-    else
-        echo "unknown"
-    fi
-}
-
 getactivemonitor() {
-    if [[ "$(detect_compositor)" == "niri" ]]; then
-        niri msg -j workspaces | jq -r '.[] | select(.is_focused == true) | .output'
-    else
-        hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name'
-    fi
+    hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .name'
 }
 
 mkdir -p "$RECORDING_DIR"

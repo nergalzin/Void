@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # Apply cursor theme + size. Usage: set-cursor-theme.sh <theme> [size]
-# Niri's own cursor is handled separately via qssettings/shell.kdl.
 set -u
 
 theme="$1"

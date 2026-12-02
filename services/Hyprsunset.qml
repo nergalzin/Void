@@ -12,7 +12,6 @@ Singleton {
     signal gammaChangeAttempt()
 
     readonly property real gammaLowerLimit: 25
-    readonly property bool isNiri: WM.compositor === "niri"
 
     property string from: Config.options?.light?.night?.from ?? "19:00"
     property string to: Config.options?.light?.night?.to ?? "06:30"
@@ -141,15 +140,10 @@ Singleton {
     }
 
     function startHyprsunset() {
-        if (root.isNiri) return;
         Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset`]);
     }
 
     function load() {
-        if (root.isNiri) {
-            root.disableTemperature();
-            return;
-        }
         Quickshell.execDetached(["bash", "-c", `pidof hyprsunset || hyprsunset & disown; sleep 0.3; hyprctl hyprsunset identity`]);
         root.temperatureActive = false;
         // Hold it off until the config is loaded, then apply the chosen startup state
@@ -166,21 +160,13 @@ Singleton {
     }
 
     function enableTemperature() {
-        if (root.isNiri) {
-            root.startNiriSunset(root.colorTemperature);
-        } else {
-            root.startHyprsunset();
-            Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
-        }
+        root.startHyprsunset();
+        Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset temperature ${root.colorTemperature}`]);
         root.temperatureActive = true;
     }
 
     function disableTemperature() {
-        if (root.isNiri) {
-            root.stopNiriSunset();
-        } else {
-            Quickshell.execDetached(["hyprctl", "hyprsunset", "identity"]);
-        }
+        Quickshell.execDetached(["hyprctl", "hyprsunset", "identity"]);
         root.temperatureActive = false;
     }
 
@@ -188,28 +174,11 @@ Singleton {
         root.gamma = Math.max(root.gammaLowerLimit, Math.min(100, gamma));
         root.gammaChangeAttempt();
 
-        if (root.isNiri) {
-            return;
-        }
         root.startHyprsunset();
         Quickshell.execDetached(["bash", "-c", `hyprctl hyprsunset gamma ${root.gamma}`]);
     }
 
-    function startNiriSunset(temp) {
-        const low = temp;
-        const high = temp + 50;
-        Quickshell.execDetached(["bash", "-c",
-            `pkill -x wlsunset; sleep 0.05; wlsunset -T ${high} -t ${low} -S 23:59 -s 00:00 -d 1 & disown`]);
-    }
-
-    function stopNiriSunset() {
-        Quickshell.execDetached(["bash", "-c", "pkill -x wlsunset"]);
-    }
-
     function fetchState() {
-        if (root.isNiri) {
-            niriFetchProc.running = true;
-        }
         // Hyprland: the shell's own state is the source of truth. load() resets the
         // screen to normal colors at startup, and hyprsunset keeps reporting the last
         // temperature (e.g. 5000) even after "identity", so asking it would show the
@@ -228,18 +197,6 @@ Singleton {
                     root.temperatureActive = false;
                 else
                     root.temperatureActive = (output != "6500");
-            }
-        }
-    }
-
-    Process {
-        id: niriFetchProc
-        running: false
-        command: ["bash", "-c", "pgrep -x wlsunset"]
-        stdout: StdioCollector {
-            id: niriStateCollector
-            onStreamFinished: {
-                root.temperatureActive = niriStateCollector.text.trim().length > 0;
             }
         }
     }
@@ -264,11 +221,7 @@ Singleton {
         target: Config.options.light.night
         function onColorTemperatureChanged() {
             if (!root.temperatureActive) return;
-            if (root.isNiri) {
-                root.startNiriSunset(Config.options.light.night.colorTemperature);
-            } else {
-                Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
-            }
+            Quickshell.execDetached(["hyprctl", "hyprsunset", "temperature", `${Config.options.light.night.colorTemperature}`]);
         }
     }
 }

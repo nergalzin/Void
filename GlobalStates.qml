@@ -66,7 +66,6 @@ Singleton {
     function isFrameHovered(screenName, side) {
         return root.frameHover[`${screenName}:${side}`] ?? false;
     }
-    property bool diSessionOpen: false
     property bool startupLockPending: true
 
     Timer {
@@ -74,10 +73,6 @@ Singleton {
         running: true
         onTriggered: root.startupLockPending = false
     }
-
-    readonly property bool dynamicIslandEnabled: Config.options.bar.layouts.leftLayout.includes("dynamicIsland")
-        || Config.options.bar.layouts.middleLayout.includes("dynamicIsland")
-        || Config.options.bar.layouts.rightLayout.includes("dynamicIsland")
 
     signal centeredWallpaperThumpRequested()
 

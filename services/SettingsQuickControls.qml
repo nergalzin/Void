@@ -258,7 +258,6 @@ Singleton {
         "bar:Show Background": root.optionSwitch("bar.showBackground"),
         "bar:Overlap windows when center-only": root.optionSwitch("bar.centerOnlyReserveFrame"),
         "bar:Follow Frame Color": root.optionSwitch("bar.followFrameColor"),
-        "bar:Show media controls": root.optionSwitch("bar.dynamicIsland.showMediaControls"),
         "bar:Unread indicator: show count": root.optionSwitch("bar.indicators.notifications.showUnreadCount"),
         "bar:Make icons pinned by default": root.optionSwitch("tray.invertPinnedItems"),
         "bar:Tint icons": root.optionSwitch("tray.monochromeIcons"),
@@ -311,23 +310,6 @@ Singleton {
         "bar:Autohide": root.optionSelect("bar.autoHide.enable", [
             { displayName: Translation.tr("No"), icon: "close", value: false },
             { displayName: Translation.tr("Yes"), icon: "check", value: true }
-        ]),
-        "bar:Left widget": root.optionSelect("bar.dynamicIsland.leftWidget", [
-            { displayName: Translation.tr(""), icon: "block", value: "none" },
-            { displayName: Translation.tr("Clock"), icon: "schedule", value: "clockWidget" },
-            { displayName: Translation.tr("Weather"), icon: "partly_cloudy_day", value: "weatherBar" },
-            { displayName: Translation.tr("Updates"), icon: "update", value: "updatesCount" }
-        ]),
-        "bar:Right widget": root.optionSelect("bar.dynamicIsland.rightWidget", [
-            { displayName: Translation.tr(""), icon: "block", value: "none" },
-            { displayName: Translation.tr("System icons"), icon: "settings", value: "systemIcons" },
-            { displayName: Translation.tr("Tray"), icon: "apps", value: "sysTray" },
-            { displayName: Translation.tr("Util buttons"), icon: "widgets", value: "utilButtons" }
-        ]),
-        "bar:Visualizer style": root.optionSelect("bar.dynamicIsland.visualizerStyle", [
-            { displayName: Translation.tr(""), icon: "block", value: "none" },
-            { displayName: Translation.tr("Dots"), icon: "steppers", value: "dots" },
-            { displayName: Translation.tr("Wave"), icon: "ssid_chart", value: "wave" }
         ]),
         "bar:Divider/Style": root.optionSelect("bar.divider.style", [
             { displayName: Translation.tr("Line"), icon: "more_vert", value: "rect" },

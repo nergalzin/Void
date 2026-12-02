@@ -46,7 +46,7 @@ Item {
 
     function shouldPaintMaterialPill(name) {
         if (!root.isMaterial) return false;
-        const blacklist = ["workspaces", "divisor", "powerButton", "media", "leftSidebarButton", "dynamicIsland", "avatar"];
+        const blacklist = ["workspaces", "divisor", "powerButton", "media", "leftSidebarButton", "avatar"];
         if (blacklist.includes(name)) {
             return false;
         }
@@ -309,7 +309,6 @@ Item {
                             vertical: true
                             currentIndex: index
                             widgetName: modelData
-                            paintBackground: modelData !== "dynamicIsland"
                             totalCount: root.effectiveMiddleLayout.length
                             paintMaterialPill: root.shouldPaintMaterialPill(modelData)
                             bgColor: root.getMaterialPillColor(modelData)
@@ -356,7 +355,6 @@ Item {
                         vertical: true
                         currentIndex: index
                         widgetName: modelData
-                        paintBackground: modelData !== "dynamicIsland"
                         totalCount: root.effectiveMiddleLayout.length
                         Loader {
                             Layout.fillWidth: true

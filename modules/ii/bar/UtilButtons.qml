@@ -134,7 +134,7 @@ Item {
                     anchors.left: btn.right
                     anchors.leftMargin: 8
                     anchors.verticalCenter: btn.verticalCenter
-                    reveal: recordingItem.isRecording && !root.vertical && !GlobalStates.dynamicIslandEnabled
+                    reveal: recordingItem.isRecording && !root.vertical
 
                     StyledText {
                         width: implicitWidth
