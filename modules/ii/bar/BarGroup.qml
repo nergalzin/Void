@@ -111,7 +111,7 @@ Item {
     readonly property real currentRadius: background.topLeftRadius
     readonly property real currentBorderWidth: background.border.width
 
-    property real padding: root.style?.padding ?? ((root.isMaterial && !root.paintMaterialPill) ? 0 : 5)
+    property real padding: root.style?.padding ?? ((root.isMaterial && !root.paintMaterialPill) ? 0 : Appearance.sizes.barGroupPadding)
 
     readonly property bool isSegmented: Config.options?.bar.borderless === "segmented"
     readonly property bool isPanel: Config.options.bar.cornerStyle === 5
@@ -144,10 +144,10 @@ Item {
         id: background
         anchors {
             fill: parent
-            topMargin: root.vertical ? 0 : 4
-            bottomMargin: root.vertical ? 0 : 4
-            leftMargin: root.vertical ? 4 : 0
-            rightMargin: root.vertical ? 4 : 0
+            topMargin: root.vertical ? 0 : Appearance.sizes.barPillInset
+            bottomMargin: root.vertical ? 0 : Appearance.sizes.barPillInset
+            leftMargin: root.vertical ? Appearance.sizes.barPillInset : 0
+            rightMargin: root.vertical ? Appearance.sizes.barPillInset : 0
         }
         color: root.morphEdge !== ""
             ? Appearance.colors.colUiPopupBackground

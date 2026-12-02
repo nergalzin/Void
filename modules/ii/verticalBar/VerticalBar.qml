@@ -53,7 +53,7 @@ Scope {
                 exclusionMode: ExclusionMode.Ignore
                 property int normalExclusiveZone: (Config?.options.bar.autoHide.enable && (!mustShow || !Config?.options.bar.autoHide.pushWindows))
                     ? 0
-                    : Appearance.sizes.baseVerticalBarWidth
+                    : Appearance.sizes.baseVerticalBarWidth + Appearance.barFrameLine
                         + (Config.options.bar.cornerStyle === 1 ? Appearance.sizes.hyprlandGapsOut : 0)
                         + (Config.options.bar.cornerStyle === 3 ? (Appearance.sizes.hyprlandGapsOut || 5) : 0)
 

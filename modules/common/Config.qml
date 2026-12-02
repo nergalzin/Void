@@ -562,6 +562,8 @@ Singleton {
                 property string groupColor: "layer1"
                 property bool floatStyleShadow: true // Show shadow behind bar when cornerStyle == 1 (Float)
                 property string borderless: "pills"
+                property int spacingPreset: 2 // Widget spacing, horizontal bar: 0 Original | 1 No overlap | 2 Comfortable | 3 Airy
+                property int spacingPresetVertical: 2 // Same scale for the vertical bar (the M3 layouts always use 0, they have no room)
                 property list<var> widgetStyles: []
                 property string topLeftIcon: "spark" // Options: "distro" or any icon name in ~/.config/quickshell/ii/assets/icons
                 property bool showBackground: true

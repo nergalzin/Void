@@ -79,6 +79,13 @@ Item {
         return prevCount % 2 === 1
     }
 
+    // Gap between neighbouring groups. `legacy` is the per-style value used before the spacing presets.
+    function groupSpacing(legacy) {
+        const gap = Appearance.sizes.barGroupGap
+        if (gap < 0) return legacy
+        return Appearance.barMaterialLook ? gap : legacy + Appearance.sizes.barGroupDelta
+    }
+
     property var screen: root.QsWindow.window?.screen
 
     Rectangle {
@@ -95,6 +102,19 @@ Item {
         radius: Config.options.bar.cornerStyle === 1 ? Appearance.rounding.windowRounding + 6 : 0
         border.width: (!root.centerOnly && Config.options.bar.cornerStyle === 1) ? 1 : 0
         border.color: Config.options.bar.showBackground ? Appearance.colors.colLayer0Border : "transparent"
+    }
+
+    // Hug + frame: frame-coloured line on the bar's outer edge (the bar window is wider by this much)
+    Rectangle {
+        visible: Appearance.barFrameLine > 0
+        anchors {
+            top: parent.top
+            bottom: parent.bottom
+            left: Config.options.bar.bottom ? undefined : parent.left
+            right: Config.options.bar.bottom ? parent.right : undefined
+        }
+        width: Appearance.barFrameLine
+        color: Appearance.getColorFromName(Config.options.bar.frameColor)
     }
 
     // centerOnly
@@ -122,6 +142,8 @@ Item {
         id: contentContainer
         anchors.fill: barBackground
         anchors.margins: root.barPadding
+        anchors.leftMargin: root.barPadding + (Config.options.bar.bottom ? 0 : Appearance.barFrameLine)
+        anchors.rightMargin: root.barPadding + (Config.options.bar.bottom ? Appearance.barFrameLine : 0)
 
         // Top
         Item {
@@ -155,7 +177,7 @@ Item {
                 ColumnLayout {
                     id: topMaterialCol
                     anchors.centerIn: parent
-                    spacing: root.isSplitHug ? root.splitGroupSpacing : 3
+                    spacing: root.groupSpacing(root.isSplitHug ? root.splitGroupSpacing : 3)
 
                     Repeater {
                         model: root.effectiveLeftLayout
@@ -203,10 +225,10 @@ Item {
                 id: topCol
                 anchors.fill: parent
                 visible: !root.useTabWrapper
-                spacing: Config.options.bar.borderless === "transparent" ? -4
+                spacing: root.groupSpacing(Config.options.bar.borderless === "transparent" ? -4
                     : (Config.options?.bar.borderless === "segmented" && root.isPanel) ? 3
                     : Config.options?.bar.borderless === "segmented" ? -2
-                    : root.isPanel ? 4 : 2
+                    : root.isPanel ? 4 : 2)
 
                 Repeater {
                     model: root.effectiveLeftLayout
@@ -273,7 +295,7 @@ Item {
                 ColumnLayout {
                     id: centerMaterialCol
                     anchors.centerIn: parent
-                    spacing: root.isSplitHug ? root.splitGroupSpacing : 3
+                    spacing: root.groupSpacing(root.isSplitHug ? root.splitGroupSpacing : 3)
 
                     Repeater {
                         model: root.effectiveMiddleLayout
@@ -322,10 +344,10 @@ Item {
                 id: middleCol
                 anchors.fill: parent
                 visible: !root.useTabWrapper
-                spacing: Config.options.bar.borderless === "transparent" ? -4
+                spacing: root.groupSpacing(Config.options.bar.borderless === "transparent" ? -4
                     : (Config.options?.bar.borderless === "segmented" && root.isPanel) ? 3
                     : Config.options?.bar.borderless === "segmented" ? -2
-                    : root.isPanel ? 4 : 2
+                    : root.isPanel ? 4 : 2)
 
                 Repeater {
                     model: root.effectiveMiddleLayout
@@ -395,7 +417,7 @@ Item {
                 ColumnLayout {
                     id: bottomMaterialCol
                     anchors.centerIn: parent
-                    spacing: root.isSplitHug ? root.splitGroupSpacing : 3
+                    spacing: root.groupSpacing(root.isSplitHug ? root.splitGroupSpacing : 3)
 
                     Repeater {
                         model: root.effectiveRightLayout
@@ -430,10 +452,10 @@ Item {
                 id: bottomCol
                 anchors.fill: parent
                 visible: !root.useTabWrapper
-                spacing: Config.options.bar.borderless === "transparent" ? -4
+                spacing: root.groupSpacing(Config.options.bar.borderless === "transparent" ? -4
                     : (Config.options?.bar.borderless === "segmented" && root.isPanel) ? 3
                     : Config.options?.bar.borderless === "segmented" ? -2
-                    : root.isPanel ? 4 : 2
+                    : root.isPanel ? 4 : 2)
 
                 Repeater {
                     model: root.effectiveRightLayout

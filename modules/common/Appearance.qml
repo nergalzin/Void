@@ -438,6 +438,16 @@ Singleton {
 
     
 
+    // Hug style: the bar is one side of the screen frame (top/bottom, or left/right when vertical), so
+    // with the frame shown it gets a frame-coloured line on its outer edge, like the frame lines on the other sides.
+    // ScreenFrame leaves that side out in this case (see frameVisibleFor there); keep both in sync.
+    readonly property bool barFrameLineEnabled: {
+        const bar = Config.options.bar
+        const centerOnly = bar.layouts.leftLayout.length === 0 && bar.layouts.rightLayout.length === 0
+        return bar.showFrame && bar.cornerStyle === 0 && bar.showBackground && !centerOnly
+    }
+    readonly property real barFrameLine: barFrameLineEnabled ? Config.options.bar.frameThickness : 0
+
     // The Material look of the bar widgets (highlighted pills, round buttons): always
     // in M3 / M3 Hug, and optionally in the Hug styles (horizontal bar only)
     readonly property bool barMaterialLook: {
@@ -447,9 +457,21 @@ Singleton {
     }
 
     sizes: QtObject {
-        property real baseBarHeight: 40
+        // The vertical M3 / M3 Hug layouts are already tight at 1080 px, so they keep the original metrics
+        readonly property int spacingPreset: {
+            const bar = Config.options.bar
+            const style = bar.cornerStyle
+            const wanted = bar.vertical ? ((style === 3 || style === 4) ? 0 : bar.spacingPresetVertical) : bar.spacingPreset
+            return Math.max(0, Math.min(3, wanted ?? 0))
+        }
+        // Per-preset bar metrics: [current, no overlap, comfortable, airy]
+        property real baseBarHeight: Config.options.bar.vertical ? 40 : [40, 40, 44, 46][spacingPreset]
+        property real barPillInset: [4, 4, 5, 6][spacingPreset]        // gap between a group pill and the bar edge
+        property real barGroupPadding: [5, 5, 6, 7][spacingPreset]     // inner side padding of a group pill
+        property real barGroupGap: [-1, 3, 4, 6][spacingPreset]        // gap between pills; -1 keeps the legacy per-style value
+        property real barGroupDelta: [0, 0, 1, 3][spacingPreset]       // added to the legacy gap when no pill is painted
         property real barHeight: Config.options.bar.cornerStyle === 1 ? 
-            (baseBarHeight + root.sizes.hyprlandGapsOut * 2) : (Config.options.bar.cornerStyle === 4 || Config.options.bar.cornerStyle === 5 || Config.options.bar.cornerStyle === 6) ? baseBarHeight + 4 : baseBarHeight
+            (baseBarHeight + root.sizes.hyprlandGapsOut * 2) : (Config.options.bar.cornerStyle === 4 || Config.options.bar.cornerStyle === 5 || Config.options.bar.cornerStyle === 6) ? baseBarHeight + 4 : baseBarHeight + (Config.options.bar.vertical ? 0 : root.barFrameLine)
         property real barCenterSideModuleWidth: Config.options?.bar.verbose ? 360 : 140
         property real barCenterSideModuleWidthShortened: 280
         property real barCenterSideModuleWidthHellaShortened: 190
@@ -467,9 +489,9 @@ Singleton {
         property real searchWidth: 360
         property real sidebarWidth: 460
         property real sidebarWidthExtended: 750
-        property real baseVerticalBarWidth: 46
+        property real baseVerticalBarWidth: [46, 46, 48, 50][spacingPreset]
         property real verticalBarWidth: Config.options.bar.cornerStyle === 1 ? 
-            (baseVerticalBarWidth + root.sizes.hyprlandGapsOut * 2) : baseVerticalBarWidth
+            (baseVerticalBarWidth + root.sizes.hyprlandGapsOut * 2) : baseVerticalBarWidth + (Config.options.bar.vertical ? root.barFrameLine : 0)
         property real wallpaperSelectorWidth: 1200
         property real wallpaperSelectorHeight: 690
         property real wallpaperSelectorItemMargins: 8

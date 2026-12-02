@@ -1160,5 +1160,10 @@
   "Add to rotation": "Adicionar à rotação",
   "Remove from rotation": "Remover da rotação",
   "Update thumbnails automatically": "Atualizar miniaturas automaticamente",
-  "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.": "Ao abrir o seletor de wallpapers, ou ao trocar de pasta, as miniaturas que faltam ou estão desatualizadas são criadas em segundo plano.\nPressione F5 no seletor para atualizá-las na hora."
+  "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.": "Ao abrir o seletor de wallpapers, ou ao trocar de pasta, as miniaturas que faltam ou estão desatualizadas são criadas em segundo plano.\nPressione F5 no seletor para atualizá-las na hora.",
+  "Widget spacing": "Espaçamento dos widgets",
+  "Original": "Original",
+  "No overlap": "Sem sobreposição",
+  "Comfortable": "Confortável",
+  "Airy": "Arejado"
 }

@@ -1219,5 +1219,10 @@
   "Add to rotation": "Add to rotation",
   "Remove from rotation": "Remove from rotation",
   "Update thumbnails automatically": "Update thumbnails automatically",
-  "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.": "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away."
+  "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.": "When the wallpaper selector opens, or the folder changes, missing or outdated thumbnails are created in the background.\nPress F5 in the selector to update them right away.",
+  "Widget spacing": "Widget spacing",
+  "Original": "Original",
+  "No overlap": "No overlap",
+  "Comfortable": "Comfortable",
+  "Airy": "Airy"
 }

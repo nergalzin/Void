@@ -288,6 +288,21 @@ ContentPage {
                         { displayName: Translation.tr("Segmented"), icon: "tablet",           value: "segmented" },
                     ]
                 }
+                ConfigSelectionArray {
+                    text: Translation.tr("Widget spacing")
+                    icon: "space_bar"
+                    currentValue: Config.options.bar.vertical ? Config.options.bar.spacingPresetVertical : Config.options.bar.spacingPreset
+                    onSelected: newValue => {
+                        if (Config.options.bar.vertical) Config.options.bar.spacingPresetVertical = newValue;
+                        else Config.options.bar.spacingPreset = newValue;
+                    }
+                    options: [
+                        { displayName: Translation.tr("Original"),    icon: "density_small",  value: 0 },
+                        { displayName: Translation.tr("No overlap"),  icon: "density_medium", value: 1 },
+                        { displayName: Translation.tr("Comfortable"), icon: "density_large",  value: 2 },
+                        { displayName: Translation.tr("Airy"),        icon: "open_in_full",   value: 3 }
+                    ]
+                }
                 ColorSelectionArray {
                     icon: "brush"
                     text: Translation.tr("Group Color")
