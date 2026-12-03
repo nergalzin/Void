@@ -84,13 +84,13 @@ Scope {
             readonly property int columnCount: Math.max(1, Math.min(4, Math.floor((content.width - 28) / 340)))
             readonly property var columns: CheatsheetData.distribute(filteredCategories, columnCount)
 
-            // Light dim behind the window (kept under Hyprland's ignore_alpha so
-            // only the window itself gets blurred); click outside to close
+            // Full-screen backdrop: click outside the window to close
             Rectangle {
                 anchors.fill: parent
                 // Fullscreen: nearly opaque so it reads as its own screen (alpha stays above
-                // ignore_alpha, so Hyprland blurs it). Window: light dim, desktop stays visible.
-                color: ColorUtils.transparentize(Appearance.colors.colLayer0Base, root.fullscreen ? 0.12 : 0.65)
+                // ignore_alpha, so Hyprland blurs it). Window: no dim, the desktop stays as is
+                // (the rectangle stays only to catch clicks outside the window).
+                color: root.fullscreen ? ColorUtils.transparentize(Appearance.colors.colLayer0Base, 0.12) : "transparent"
                 opacity: content.opacity
                 MouseArea {
                     anchors.fill: parent
