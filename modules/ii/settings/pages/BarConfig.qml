@@ -460,6 +460,26 @@ ContentPage {
         }
 
         ContentSection {
+            icon: "privacy_tip"
+            shape: MaterialShape.Shape.Circle
+            title: Translation.tr("Privacy indicator")
+            visible: page.isUsed("systemIcons")
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "mic"; text: Translation.tr("Show when the microphone, camera or screen sharing is in use")
+                    checked: Config.options.bar.privacy.enable
+                    onCheckedChanged: { Config.options.bar.privacy.enable = checked; }
+                }
+                ConfigSwitch {
+                    buttonIcon: "notifications_active"; text: Translation.tr("Notify when an app starts using them")
+                    enabled: Config.options.bar.privacy.enable
+                    checked: Config.options.bar.privacy.notify
+                    onCheckedChanged: { Config.options.bar.privacy.notify = checked; }
+                }
+            }
+        }
+
+        ContentSection {
             icon: "right_panel_open"
             shape: MaterialShape.Shape.Pentagon
             title: Translation.tr("Left sidebar button")

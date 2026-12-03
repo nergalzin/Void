@@ -35,6 +35,13 @@ Item {
         flow: root.vertical ? Flow.TopToBottom : Flow.LeftToRight
         spacing: isMaterial ? 2 : root.vertical ? 6 : 10
 
+        // Microphone / camera / screen-sharing chip, only while something uses them
+        Revealer {
+            reveal: Privacy.anyActive
+            vertical: root.vertical
+            PrivacyIndicator {}
+        }
+
         Revealer {
             reveal: true
             Item {

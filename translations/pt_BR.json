@@ -1165,5 +1165,21 @@
   "Original": "Original",
   "No overlap": "Sem sobreposição",
   "Comfortable": "Confortável",
-  "Airy": "Arejado"
+  "Airy": "Arejado",
+  "Privacy": "Privacidade",
+  "Unknown app": "App desconhecido",
+  "%1 is using the microphone": "%1 está usando o microfone",
+  "%1 is using the camera": "%1 está usando a câmera",
+  "%1 is sharing your screen": "%1 está compartilhando sua tela",
+  "Sharing your screen": "Compartilhando sua tela",
+  "Using the camera": "Usando a câmera",
+  "Using the microphone": "Usando o microfone",
+  "Microphone (muted)": "Microfone (silenciado)",
+  "1 app is using your devices": "1 app está usando seus dispositivos",
+  "%1 apps are using your devices": "%1 apps estão usando seus dispositivos",
+  "Click to mute the microphone": "Clique para silenciar o microfone",
+  "Click to unmute the microphone": "Clique para reativar o microfone",
+  "Privacy indicator": "Indicador de privacidade",
+  "Show when the microphone, camera or screen sharing is in use": "Mostrar quando o microfone, a câmera ou o compartilhamento de tela estiverem em uso",
+  "Notify when an app starts using them": "Avisar quando um app começar a usá-los"
 }

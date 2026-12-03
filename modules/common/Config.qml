@@ -569,6 +569,11 @@ Singleton {
                 property bool showBackground: true
                 property bool verbose: true
                 property bool vertical: false
+                // Microphone / camera / screen-sharing chip next to the system icons
+                property JsonObject privacy: JsonObject {
+                    property bool enable: true
+                    property bool notify: false // notification when an app starts using one of them
+                }
                 property JsonObject resources: JsonObject {
                     property string style: "filled"
                     property bool showValue: false
