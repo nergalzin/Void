@@ -50,6 +50,15 @@ Item {
         return prevCount % 2 === 1
     }
 
+    // Only widgets with their own writable `mirrored` (the visualizer) take it;
+    // button-based widgets inherit a read-only `mirrored` from Qt Quick Controls.
+    function applyMirrored(item, layout, idx) {
+        if (!item || !item.hasOwnProperty("mirrored")) return
+        try {
+            item.mirrored = root.getMirroredForIndex(layout, idx)
+        } catch (e) {}
+    }
+
     // Look of the widgets; isMaterial above is only the M3 layout
     readonly property bool materialLook: Appearance.barMaterialLook
 
@@ -262,8 +271,7 @@ Item {
                                 Layout.fillHeight: true
                                 source: root.getWidgetUrl(modelData)
                                 onLoaded: {
-                                    if (item && item.hasOwnProperty("mirrored"))
-                                        item.mirrored = root.getMirroredForIndex(root.effectiveLeftLayout, index)
+                                    root.applyMirrored(item, root.effectiveLeftLayout, index)
                                 }
                             }
                         }
@@ -310,8 +318,7 @@ Item {
                             Layout.fillHeight: true
                             source: root.getWidgetUrl(modelData)
                             onLoaded: {
-                                if (item && item.hasOwnProperty("mirrored"))
-                                    item.mirrored = root.getMirroredForIndex(root.effectiveLeftLayout, index)
+                                root.applyMirrored(item, root.effectiveLeftLayout, index)
                             }
                         }
                     }
@@ -325,8 +332,7 @@ Item {
                         Layout.alignment: Qt.AlignVCenter
                         source: root.getWidgetUrl(modelData)
                         onLoaded: {
-                            if (item && item.hasOwnProperty("mirrored"))
-                                item.mirrored = root.getMirroredForIndex(root.effectiveLeftLayout, index)
+                            root.applyMirrored(item, root.effectiveLeftLayout, index)
                         }
                     }
                 }
@@ -389,8 +395,7 @@ Item {
                                 Layout.fillHeight: true
                                 source: root.getWidgetUrl(modelData)
                                 onLoaded: {
-                                    if (item && item.hasOwnProperty("mirrored"))
-                                        item.mirrored = root.getMirroredForIndex(root.effectiveMiddleLayout, index)
+                                    root.applyMirrored(item, root.effectiveMiddleLayout, index)
                                 }
                             }
                         }
@@ -437,8 +442,7 @@ Item {
                             Layout.fillHeight: true
                             source: root.getWidgetUrl(modelData)
                             onLoaded: {
-                                if (item && item.hasOwnProperty("mirrored"))
-                                    item.mirrored = root.getMirroredForIndex(root.effectiveMiddleLayout, index)
+                                root.applyMirrored(item, root.effectiveMiddleLayout, index)
                             }
                         }
                     }
@@ -451,8 +455,7 @@ Item {
                         Layout.topMargin: Config.options.bar.bottom ? -5 : 3
                         source: root.getWidgetUrl(modelData)
                         onLoaded: {
-                            if (item && item.hasOwnProperty("mirrored"))
-                                item.mirrored = root.getMirroredForIndex(root.effectiveMiddleLayout, index)
+                            root.applyMirrored(item, root.effectiveMiddleLayout, index)
                         }
                     }
                 }
@@ -519,11 +522,7 @@ Item {
                                 Layout.fillHeight: true
                                 source: root.getWidgetUrl(modelData)
                                 onLoaded: {
-                                    if (item && item.hasOwnProperty("mirrored")) {
-                                        try {
-                                            item.mirrored = root.getMirroredForIndex(root.effectiveRightLayout, index);
-                                        } catch (e) {}
-                                    }
+                                    root.applyMirrored(item, root.effectiveRightLayout, index)
                                 }
                             }
                         }
@@ -559,11 +558,7 @@ Item {
                             Layout.fillHeight: true
                             source: root.getWidgetUrl(modelData)
                             onLoaded: {
-                                if (item && item.hasOwnProperty("mirrored")) {
-                                    try {
-                                        item.mirrored = root.getMirroredForIndex(root.effectiveRightLayout, index);
-                                    } catch (e) {}
-                                }
+                                root.applyMirrored(item, root.effectiveRightLayout, index)
                             }
                         }
                     }
@@ -576,11 +571,7 @@ Item {
                         Layout.topMargin: Config.options.bar.bottom ? -5 : 3
                         source: root.getWidgetUrl(modelData)
                         onLoaded: {
-                            if (item && item.hasOwnProperty("mirrored")) {
-                                try {
-                                    item.mirrored = root.getMirroredForIndex(root.effectiveRightLayout, index);
-                                } catch (e) {}
-                            }
+                            root.applyMirrored(item, root.effectiveRightLayout, index)
                         }
                     }
                 }

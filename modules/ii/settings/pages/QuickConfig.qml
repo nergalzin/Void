@@ -506,7 +506,9 @@ ContentPage {
                                     visible: tile.modelData.id !== "auto"
                                     sourceSize: Qt.size(88, 88)
                                     smooth: true
-                                    source: "file:///usr/share/icons/Papirus-Dark/64x64/places/"
+                                    // "auto" shows a symbol instead (Papirus has no folder-auto icon)
+                                    source: tile.modelData.id === "auto" ? ""
+                                        : "file:///usr/share/icons/Papirus-Dark/64x64/places/"
                                         + (tile.modelData.id === "default" ? "folder.svg" : "folder-" + tile.modelData.id + ".svg")
                                 }
                                 MaterialSymbol {

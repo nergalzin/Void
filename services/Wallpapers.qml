@@ -250,6 +250,7 @@ Singleton {
         id: orderFileView
         path: `${Directories.shellConfig}/wallpaper_order.json`
         watchChanges: false
+        printErrors: false // the file only exists after the first custom ordering
         onLoaded: {
             try {
                 const txt = orderFileView.text();

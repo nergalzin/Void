@@ -1,6 +1,7 @@
 import qs.modules.common
 import qs.modules.common.functions
 import QtQuick
+import Quickshell.Io
 import Qt5Compat.GraphicalEffects
 
 Rectangle {
@@ -13,6 +14,20 @@ Rectangle {
         ? Config.options.profile.avatarPicture
         : `${FileUtils.trimFileProtocol(Directories.home)}/.face`
 
+    // Only hand the path to Image once it exists: a missing ~/.face (the default)
+    // otherwise logs "Cannot open" every time an avatar is created.
+    property bool pictureExists: false
+    onPicturePathChanged: {
+        existsCheck.running = false
+        existsCheck.running = true
+    }
+    Process {
+        id: existsCheck
+        running: true
+        command: ["test", "-f", root.picturePath]
+        onExited: (exitCode) => root.pictureExists = exitCode === 0
+    }
+
     implicitWidth: 48
     implicitHeight: 48
     radius: width / 2
@@ -22,7 +37,7 @@ Rectangle {
         id: avatarImage
         anchors.fill: parent
         anchors.margins: root.border.width
-        source: `file://${root.picturePath}`
+        source: root.pictureExists ? `file://${root.picturePath}` : ""
         sourceSize.width: width * 2
         sourceSize.height: height * 2
         fillMode: Image.PreserveAspectCrop
