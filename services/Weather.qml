@@ -16,6 +16,9 @@ Singleton {
     readonly property string city: Config.options.bar.weather.city
     readonly property bool useUSCS: Config.options.bar.weather.useUSCS
     property bool gpsActive: Config.options.bar.weather.enableGPS
+    // Without a city or a GPS fix the API can only answer "Nothing to geocode",
+    // so don't hit the network until there is something to ask about.
+    readonly property bool hasCity: root.city.trim() !== ""
 
     onUseUSCSChanged: root.getData()
     onCityChanged: root.getData()
@@ -93,6 +96,8 @@ Singleton {
     }
 
     function getData() {
+        if (!root.hasCity && !(root.gpsActive && root.location.valid)) return
+
         const defaultApiKey = "8b05d62206f459e1d298cbe5844d7d87"
         let apiKey = KeyringStorage.keyringData?.apiKeys?.openweather || defaultApiKey
 
@@ -180,10 +185,10 @@ Singleton {
     }
 
     Timer {
-        running: !root.gpsActive
+        running: !root.gpsActive && root.hasCity
         repeat: true
         interval: root.fetchInterval
-        triggeredOnStart: !root.gpsActive
+        triggeredOnStart: true
         onTriggered: root.getData()
     }
 }

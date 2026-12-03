@@ -74,15 +74,15 @@ Item {
     
     property var pages: SettingsPages.pages
 
+    // Pages are built on first visit (see pageLoader) instead of all at once:
+    // this whole component now only exists while Settings is open.
     Component.onCompleted: {
-        Config.readWriteDelay = 0
-        Qt.callLater(() => {
-            for (let i = 0; i < root.pages.length; i++) {
-                let loader = pagesRepeater.itemAt(i)
-                if (loader) loader.active = true
-            }
-            if (profileLoader) profileLoader.active = true
-        })
+        // A target requested before the content existed (openSettingsAt on a closed panel)
+        const target = GlobalStates.settingsTarget;
+        if (target) {
+            Qt.callLater(() => root.goToTarget(target));
+            GlobalStates.settingsTarget = null;
+        }
     }
 
     ColumnLayout {
@@ -327,11 +327,12 @@ Item {
 
                     Loader {
                         id: profileLoader
-                        active: false
+                        active: root.showingProfile || item !== null
                         anchors.fill: parent
                         source: Qt.resolvedUrl("pages/Profile.qml")
 
                         property bool isActive: root.showingProfile
+                        onLoaded: if (isActive) GlobalStates.currentPageInstance = item
                         opacity: isActive ? 1 : 0
                         enabled: isActive
                         visible: isActive

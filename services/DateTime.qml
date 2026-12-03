@@ -35,10 +35,13 @@ Singleton {
     readonly property string digitM1: minuteStr.charAt(1)
     property string uptime: "0h, 0m"
 
+    // Uptime is shown in minutes, so reading /proc/uptime twice a minute is plenty
+    // (it used to run every 10 ms, i.e. 100 file reads per second).
     Timer {
-        interval: 10
+        interval: 30000
         running: true
         repeat: true
+        triggeredOnStart: true
         onTriggered: {
             fileUptime.reload();
             const textUptime = fileUptime.text();

@@ -20,8 +20,34 @@ Scope {
     readonly property real sizeScale: Config.options.settings.style === "minimal" ? 0.75 : 1.0
     property bool isMinimal: Config.options.settings.style === "minimal"
 
+    // The Settings content (every page) is only built while the panel is open,
+    // and dropped a while after it closes, instead of living in memory all the time.
+    readonly property int unloadDelay: 30000
+    property bool contentLoaded: false
+    property int lastPage: 0
+    readonly property var content: contentLoader.item
+
     Component.onCompleted: {
         GlobalStates.settingsOpen = false;
+        Config.readWriteDelay = 0;
+    }
+
+    Connections {
+        target: GlobalStates
+        function onSettingsOpenChanged() {
+            if (GlobalStates.settingsOpen) {
+                unloadTimer.stop();
+                root.contentLoaded = true;
+            } else {
+                unloadTimer.restart();
+            }
+        }
+    }
+
+    Timer {
+        id: unloadTimer
+        interval: root.unloadDelay
+        onTriggered: if (!GlobalStates.settingsOpen) root.contentLoaded = false
     }
 
     PanelWindow {
@@ -100,22 +126,28 @@ Scope {
             }
 
             Keys.onTabPressed: (event) => {
-            const count = settingsContent.pages.length;
-            settingsContent.currentPage = (settingsContent.currentPage + 1) % count;
-            settingsContent.showingProfile = false;
+            const c = root.content;
+            if (c) {
+                const count = c.pages.length;
+                c.currentPage = (c.currentPage + 1) % count;
+                c.showingProfile = false;
+            }
             event.accepted = true;
         }
 
         Keys.onBacktabPressed: (event) => {
-            const count = settingsContent.pages.length;
-            settingsContent.currentPage = (settingsContent.currentPage - 1 + count) % count;
-            settingsContent.showingProfile = false;
+            const c = root.content;
+            if (c) {
+                const count = c.pages.length;
+                c.currentPage = (c.currentPage - 1 + count) % count;
+                c.showingProfile = false;
+            }
             event.accepted = true;
         }
 
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_F && (event.modifiers & Qt.ControlModifier)) {
-                settingsContent.openSearch();
+                root.content?.openSearch();
                 event.accepted = true;
                 return;
             }
@@ -157,10 +189,15 @@ Scope {
                 }
             }
 
-            SettingsContent {
-                id: settingsContent
+            Loader {
+                id: contentLoader
                 anchors.fill: parent
-                onSearchClosed: settingsWindow.forceActiveFocus()
+                active: Config.ready && root.contentLoaded
+                sourceComponent: SettingsContent {
+                    currentPage: root.lastPage
+                    onCurrentPageChanged: root.lastPage = currentPage
+                    onSearchClosed: settingsWindow.forceActiveFocus()
+                }
             }
         }
     }
@@ -172,7 +209,7 @@ Scope {
         function close(): void  { GlobalStates.settingsOpen = false; }
         function search(query: string): void {
             GlobalStates.settingsOpen = true;
-            Qt.callLater(() => settingsContent.openSearch(query));
+            Qt.callLater(() => root.content?.openSearch(query));
         }
     }
 
