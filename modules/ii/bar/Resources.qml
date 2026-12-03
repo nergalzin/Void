@@ -1,3 +1,4 @@
+import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
@@ -15,6 +16,9 @@ BarWidgetSwitcherArea {
     leftExtraPadding: Config.options.bar.resources.style === "text" ? 4 : 0
 
     hoverEnabled: !Config.options.bar.tooltips.clickToShow
+    // Click opens the System tab of the cheat sheet (Super+/), click again closes it
+    cursorShape: Qt.PointingHandCursor
+    onClicked: GlobalStates.requestSystemInfo()
 
     rowDefault: Component {
         RowLayout {

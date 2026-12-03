@@ -10,6 +10,8 @@ pragma ComponentBehavior: Bound
 Singleton {
     id: root
     signal requestBluetoothDialog()
+    // Open the cheat sheet on its System tab (closes it if that tab is already showing)
+    signal requestSystemInfo()
     property bool barOpen: true
     property bool barStyleEditorOpen: false
     property bool cheatsheetOpen: false

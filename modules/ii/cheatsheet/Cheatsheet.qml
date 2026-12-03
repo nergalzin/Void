@@ -531,6 +531,15 @@ Scope {
         GlobalStates.cheatsheetOpen = !GlobalStates.cheatsheetOpen;
     }
 
+    function toggleSystemInfo() {
+        if (GlobalStates.cheatsheetOpen && root.currentTab === 1) {
+            GlobalStates.cheatsheetOpen = false;
+        } else {
+            root.currentTab = 1;
+            GlobalStates.cheatsheetOpen = true;
+        }
+    }
+
     IpcHandler {
         target: "cheatsheet"
 
@@ -580,13 +589,14 @@ Scope {
     CompositorGlobalShortcut {
         name: "systemInfoToggle"
         description: "Toggles the system info (hardware/temperatures) tab"
-        onPressed: {
-            if (GlobalStates.cheatsheetOpen && root.currentTab === 1) {
-                GlobalStates.cheatsheetOpen = false;
-            } else {
-                root.currentTab = 1;
-                GlobalStates.cheatsheetOpen = true;
-            }
+        onPressed: root.toggleSystemInfo()
+    }
+
+    // Same toggle for the bar's resources widget (click)
+    Connections {
+        target: GlobalStates
+        function onRequestSystemInfo() {
+            root.toggleSystemInfo();
         }
     }
 }
