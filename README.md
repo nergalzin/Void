@@ -93,11 +93,11 @@ Everything else (bar, widgets, wallpapers, Hyprland settings, presets…) comes 
 
 | 🎵 Lyrics | 🖼️ Online Wallpapers |
 |:---:|:---:|
-| ![Screenshot 1](screenshots/1.png) | ![Screenshot 2](screenshots/2.png) |
+| ![Screenshot 1](screenshots/1.webp) | ![Screenshot 2](screenshots/2.webp) |
 | 🪟 Desktop Widgets | 🔧 Hyprland Configs |
-| ![Screenshot 5](screenshots/5.png) | ![Screenshot 6](screenshots/6.png) |
+| ![Screenshot 5](screenshots/5.webp) | ![Screenshot 6](screenshots/6.webp) |
 | ⚙️ Configurable Bar | ✨ And More |
-| ![Screenshot 3](screenshots/3.png) | ![Screenshot 4](screenshots/4.png) |
+| ![Screenshot 3](screenshots/3.webp) | ![Screenshot 4](screenshots/4.webp) |
 
 <sub>Screenshots from upstream end4-pC.</sub>
 
