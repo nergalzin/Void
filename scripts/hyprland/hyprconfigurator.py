@@ -127,6 +127,15 @@ def make_marker(key):
 
 
 def write_atomic(path, content):
+    # Hyprland reloads its whole config whenever a sourced file changes, and a
+    # reload resets the keyboard to the first layout. The shell re-syncs every
+    # option at startup, so skip the write when nothing actually changed.
+    try:
+        with open(path) as f:
+            if f.read() == content:
+                return False
+    except FileNotFoundError:
+        pass
     dir_name = os.path.dirname(os.path.abspath(path))
     os.makedirs(dir_name, exist_ok=True)
     tmp_path = None
