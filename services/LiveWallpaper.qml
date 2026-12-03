@@ -75,11 +75,31 @@ Singleton {
         }
     }
 
+    // Every 4 s while a live wallpaper answers; with a static wallpaper only
+    // every 30 s (it used to spawn a check every 4 s regardless), plus right
+    // after the wallpaper changes, when mpvpaper may just have been started.
     Timer {
         running: true
         repeat: true
-        interval: 4000
+        interval: root.available ? 4000 : 30000
         onTriggered: pollProc.running = true
+    }
+
+    readonly property string wallpaperPath: Config.options?.background?.wallpaperPath ?? ""
+    onWallpaperPathChanged: {
+        wallpaperChangedPoll.tries = 0;
+        wallpaperChangedPoll.restart();
+    }
+    Timer {
+        id: wallpaperChangedPoll
+        // switchwall.sh starts mpvpaper a moment after writing the new path:
+        // look a few times over ~7 s before falling back to the slow poll
+        property int tries: 0
+        interval: 2500
+        onTriggered: {
+            pollProc.running = true;
+            if (!root.available && ++tries < 3) restart();
+        }
     }
 
     // Policies: a laptop on battery has better things to do than loop a video
