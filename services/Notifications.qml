@@ -199,7 +199,6 @@ Singleton {
     }
 
     function discardNotifications(ids) {
-        console.log("[Notifications] Discarding notifications with IDs: " + ids.join(", "));
         const idSet = new Set(ids);
         // Assign a new array instead of splicing: on a list<> property, splice()
         // shifts the following elements one by one and emits listChanged for each,
@@ -248,9 +247,7 @@ Singleton {
     }
 
     function attemptInvokeAction(id, notifIdentifier) {
-        console.log("[Notifications] Attempting to invoke action with identifier: " + notifIdentifier + " for notification ID: " + id);
         const notifServerIndex = notifServer.trackedNotifications.values.findIndex((notif) => notif.id + root.idOffset === id);
-        console.log("Notification server index: " + notifServerIndex);
         if (notifServerIndex !== -1) {
             const notifServerNotif = notifServer.trackedNotifications.values[notifServerIndex];
             const action = notifServerNotif.actions.find((action) => action.identifier === notifIdentifier);

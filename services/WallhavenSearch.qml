@@ -141,8 +141,6 @@ Singleton {
 
         url += "?" + params.join("&")
 
-        console.log("[WallhavenSearch] Searching:", url.replace(/apikey=[^&]+/, "apikey=***"))
-
         var xhr = new XMLHttpRequest()
         xhr.onreadystatechange = function() {
             if (xhr.readyState === XMLHttpRequest.DONE) {
@@ -157,7 +155,6 @@ Singleton {
                             if (currentMeta.seed){
                                 seed = currentMeta.seed
                             }
-                            console.log("[WallhavenSearch] Search completed:", currentResults.length, "results, page", currentPage, "of", lastPage)
                             searchCompleted(currentResults, currentMeta)
                         } else {
                             lastError = "Invalid API response"
@@ -220,7 +217,6 @@ Singleton {
         property string wallpaperId: ""
         onExited: (exitCode, exitStatus) => {
             if (exitCode === 0) {
-                console.log("[WallhavenSearch] Wallpaper downloaded:", downloadProc.localPath)
                 root.wallpaperDownloaded(downloadProc.wallpaperId, downloadProc.localPath)
                 if (downloadProc.callback){
                     downloadProc.callback(true, downloadProc.localPath)
@@ -245,8 +241,6 @@ Singleton {
         var wallpaperId = wallpaper.id || "unknown"
         var extension = url.split('.').pop() || "jpg"
         var localPath = downloadDirectory + "/wallhaven_" + wallpaperId + "." + extension
-
-        console.log("[WallhavenSearch] Downloading wallpaper", wallpaperId, "to", localPath)
 
         downloadProc.localPath = localPath
         downloadProc.callback = callback

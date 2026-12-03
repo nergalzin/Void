@@ -194,7 +194,6 @@ ContentPage {
         property string metaUrl: ""
         property string stagingJsonPath: ""
         onExited: (code) => {
-            console.log("[presetDownload] json fetch exit code:", code)
             if (code !== 0) {
                 page.onlinePresetsError = Translation.tr("Failed to download preset")
                 return
@@ -240,7 +239,6 @@ ContentPage {
         property string assetCacheDirPath: ""
         property var assetFilenames: []
         onExited: (code) => {
-            console.log("[presetDownload] assets fetch exit code:", code)
             if (code !== 0) {
                 page.onlinePresetsError = Translation.tr("Failed to download preset assets")
                 return
@@ -257,7 +255,6 @@ ContentPage {
     Process {
         id: presetRewriteProc
         onExited: (code) => {
-            console.log("[presetDownload] rewrite exit code:", code)
             if (code === 0) {
                 Presets.refreshOnline()
             } else {
