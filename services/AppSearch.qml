@@ -2,6 +2,7 @@ pragma Singleton
 
 import qs.modules.common
 import qs.modules.common.functions
+import QtQuick
 import Quickshell
 
 /**
@@ -40,23 +41,68 @@ Singleton {
         }
     ]
 
-    // Deduped list to fix double icons
-    readonly property list<DesktopEntry> list: Array.from(DesktopEntries.applications.values)
-        .filter((app, index, self) => 
-            index === self.findIndex((t) => (
-                t.id === app.id
-            ))
-    )
-    
-    readonly property var preppedNames: list.map(a => ({
-        name: Fuzzy.prepare(`${a.name} `),
-        entry: a
-    }))
+    // Deduped list to fix double icons (first entry per id wins).
+    // Single pass with a Set: the previous findIndex-per-entry version was
+    // O(n^2) QML property reads, and it re-ran on every DesktopEntries change.
+    // Quickshell rescans the desktop entries whenever anything touches a
+    // parent of an applications dir (e.g. ~/.hermes being chmod'ed when the
+    // Hermes window gains focus), and emits several changes per rescan when an
+    // id exists in more than one data dir.
+    readonly property list<DesktopEntry> list: {
+        const seen = new Set();
+        const out = [];
+        for (const app of DesktopEntries.applications.values) {
+            if (seen.has(app.id)) continue;
+            seen.add(app.id);
+            out.push(app);
+        }
+        return out;
+    }
 
-    readonly property var preppedIcons: list.map(a => ({
-        name: Fuzzy.prepare(`${a.icon} `),
-        entry: a
-    }))
+    // Bumped once the desktop entry list has been quiet for 250 ms; invalidates
+    // the caches below. Debounced because a single rescan can emit many changes
+    // in a row, and every bump re-evaluates each guessIcon() binding in the bar.
+    property int _listVersion: 0
+    onListChanged: listVersionTimer.restart()
+    Timer {
+        id: listVersionTimer
+        interval: 250
+        onTriggered: root._listVersion++
+    }
+
+    // Caches are plain objects mutated IN PLACE (never reassigned): guessIcon()
+    // and fuzzyQuery() run inside other bindings, and writing a property that
+    // the running binding also reads would create a binding loop.
+    readonly property var _fuzzyCache: ({ version: -1, names: null, icons: null })
+    readonly property var _iconMemo: ({ key: "", map: ({}) })
+
+    // Fuzzy indexes are only needed by a search / an icon fallback, so build
+    // them lazily (once per list version) instead of eagerly on every change.
+    function _ensureFuzzyCache() {
+        const c = root._fuzzyCache;
+        if (c.version !== root._listVersion) {
+            c.version = root._listVersion;
+            c.names = null;
+            c.icons = null;
+        }
+        return c;
+    }
+    function preppedNames() {
+        const c = root._ensureFuzzyCache();
+        if (!c.names) c.names = root.list.map(a => ({
+            name: Fuzzy.prepare(`${a.name} `),
+            entry: a
+        }));
+        return c.names;
+    }
+    function preppedIcons() {
+        const c = root._ensureFuzzyCache();
+        if (!c.icons) c.icons = root.list.map(a => ({
+            name: Fuzzy.prepare(`${a.icon} `),
+            entry: a
+        }));
+        return c.icons;
+    }
 
     // Window class -> desktop entry via StartupWMClass (lowercased). Webapps
     // (shell webapps, webapp-manager, Chromium/Brave "install as app") open as
@@ -82,7 +128,7 @@ Singleton {
                 .map(item => item.entry)
         }
 
-        return Fuzzy.go(search, preppedNames, {
+        return Fuzzy.go(search, root.preppedNames(), {
             all: true,
             key: "name"
         }).map(r => {
@@ -108,9 +154,26 @@ Singleton {
         return str.toLowerCase().replace(/_/g, "-");
     }
 
+    // Memoized per (desktop entry list, icon theme, resolved-icon revision):
+    // window classes with no desktop entry (e.g. com.nousresearch.hermes vs
+    // StartupWMClass=Hermes) fall through to fuzzy searches, and the bar calls
+    // this for every window-list update. The key reads keep bindings reactive
+    // to the same inputs iconPath() already depends on.
     function guessIcon(str) {
         if (!str || str.length == 0) return "image-missing";
+        const key = `${root._listVersion}|${SystemAppearance.iconTheme}|${SystemAppearance.iconRevision}`;
+        const memo = root._iconMemo;
+        if (memo.key !== key) {
+            memo.key = key;
+            memo.map = ({});
+        }
+        if (str in memo.map) return memo.map[str];
+        const result = root._guessIconUncached(str);
+        memo.map[str] = result;
+        return result;
+    }
 
+    function _guessIconUncached(str) {
         // Quickshell's desktop entry lookup
         const entry = DesktopEntries.byId(str);
         if (entry) return entry.icon;
@@ -154,7 +217,7 @@ Singleton {
         if (iconExists(undescoreToKebabGuess)) return undescoreToKebabGuess;
 
         // Search in desktop entries
-        const iconSearchResults = Fuzzy.go(str, preppedIcons, {
+        const iconSearchResults = Fuzzy.go(str, root.preppedIcons(), {
             all: true,
             key: "name"
         }).map(r => {
