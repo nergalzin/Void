@@ -122,7 +122,9 @@ Item {
             }
         }
         Revealer {
-            reveal: Audio.source?.audio?.muted ?? false
+            // While an app is using the mic the privacy chip already shows
+            // mic_off (highlighted), so don't repeat the plain icon next to it.
+            reveal: (Audio.source?.audio?.muted ?? false) && !Privacy.micActive
             MaterialSymbol {
                 text: "mic_off"
                 iconSize: Appearance.font.pixelSize.larger
