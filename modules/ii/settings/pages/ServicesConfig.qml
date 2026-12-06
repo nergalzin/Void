@@ -141,6 +141,17 @@ ContentPage {
                     }
                 }
                 ConfigSwitch {
+                    buttonIcon: "neurology"
+                    text: Translation.tr("AI shortcuts (claude, gpt, ai)")
+                    checked: Config.options.search.omni.enableAiShortcuts
+                    onCheckedChanged: {
+                        Config.options.search.omni.enableAiShortcuts = checked;
+                    }
+                    StyledToolTip {
+                        text: Translation.tr("claude or gpt followed by text opens the app with the text in the message box. ai followed by text asks the sidebar chat. Nothing is sent until you press Enter")
+                    }
+                }
+                ConfigSwitch {
                     buttonIcon: "content_paste"
                     text: Translation.tr("Save clipboard history")
                     checked: Config.options.search.saveClipboardHistory

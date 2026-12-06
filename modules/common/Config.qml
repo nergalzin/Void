@@ -892,6 +892,7 @@ Singleton {
                 property JsonObject omni: JsonObject {
                     property bool enableFileSearch: true // launcher: "/path" or "/name" lists files and folders
                     property bool enableDirectUrl: true // launcher: typing "site.com" offers to open it directly
+                    property bool enableAiShortcuts: true // launcher: "claude <text>", "gpt <text>" open the app, "ai <text>" asks the sidebar chat
                 }
                 property bool clipboardPreviewPopup: false
                 property bool saveClipboardHistory: true // false = nothing you copy is stored (Services > Search)

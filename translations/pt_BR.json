@@ -1181,5 +1181,14 @@
   "Click to unmute the microphone": "Clique para reativar o microfone",
   "Privacy indicator": "Indicador de privacidade",
   "Show when the microphone, camera or screen sharing is in use": "Mostrar quando o microfone, a câmera ou o compartilhamento de tela estiverem em uso",
-  "Notify when an app starts using them": "Avisar quando um app começar a usá-los"
+  "Notify when an app starts using them": "Avisar quando um app começar a usá-los",
+  "AI shortcuts (claude, gpt, ai)": "Atalhos de IA (claude, gpt, ai)",
+  "claude or gpt followed by text opens the app with the text in the message box. ai followed by text asks the sidebar chat. Nothing is sent until you press Enter": "claude ou gpt seguido de texto abre o app com o texto na caixa de mensagem. ai seguido de texto pergunta no chat da barra lateral. Nada é enviado até você apertar Enter",
+  "AI Assistant": "Assistente de IA",
+  "ai [your question]": "ai [sua pergunta]",
+  "Send to the sidebar AI chat": "Enviar para o chat de IA da barra lateral",
+  "Open the sidebar AI chat": "Abrir o chat de IA da barra lateral",
+  "Open %1": "Abrir %1",
+  "Ask": "Perguntar",
+  "Open %1 with the text": "Abrir %1 com o texto"
 }

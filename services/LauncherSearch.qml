@@ -172,6 +172,18 @@ Singleton {
 
     property string mathResult: ""
 
+    property string aiOpenScriptPath: FileUtils.trimFileProtocol(Quickshell.shellPath("scripts/launcher/ai_open.py"))
+
+    // AI shortcuts ("claude ...", "gpt ...", "chatgpt ...", "ai ..."): returns null or {kind, prompt}.
+    // The keyword must be a whole word, so "airplane" or "ai-tools" don't match.
+    function parseAiShortcut(q) {
+        if (!Config.options.search.omni.enableAiShortcuts) return null;
+        const m = /^(claude|chatgpt|gpt|ai)(?:\s+([\s\S]*))?$/i.exec(q.trim());
+        if (!m) return null;
+        const word = m[1].toLowerCase();
+        return { kind: word === "claude" ? "claude" : (word === "ai" ? "sidebar" : "chatgpt"), prompt: (m[2] ?? "").trim() };
+    }
+
     // File search ("/path" or "/name"): helper script lists folders and runs fd in $HOME
     property string fileSearchScriptPath: FileUtils.trimFileProtocol(Quickshell.shellPath("scripts/launcher/file_search.py"))
     property var fileSearchResults: []
@@ -365,6 +377,40 @@ Singleton {
                     }
                 });
             }).filter(Boolean);
+        } else if (root.parseAiShortcut(root.query) !== null) {
+            // AI shortcuts: claude / gpt / chatgpt open the desktop app with the text, ai asks the sidebar chat
+            const shortcut = root.parseAiShortcut(root.query);
+            const prompt = shortcut.prompt;
+            if (shortcut.kind === "sidebar") {
+                return [resultComp.createObject(null, {
+                    name: prompt || Translation.tr("ai [your question]"),
+                    comment: prompt ? Translation.tr("Send to the sidebar AI chat") : Translation.tr("Open the sidebar AI chat"),
+                    verb: Translation.tr("Ask"),
+                    type: Translation.tr("AI Assistant"),
+                    iconName: "neurology",
+                    iconType: LauncherSearchResult.IconType.Material,
+                    execute: () => {
+                        GlobalStates.sidebarLeftOpen = true;
+                        if (prompt) Qt.callLater(() => Ai.sendUserMessage(prompt));
+                    }
+                })];
+            }
+            const isClaude = shortcut.kind === "claude";
+            const appName = isClaude ? "Claude" : "ChatGPT";
+            return [resultComp.createObject(null, {
+                name: prompt || appName,
+                comment: prompt ? Translation.tr("Open %1 with the text").arg(appName) : Translation.tr("Open %1").arg(appName),
+                verb: Translation.tr("Open"),
+                type: Translation.tr("AI Assistant"),
+                iconName: isClaude ? "claude-desktop" : "chatgpt",
+                iconType: LauncherSearchResult.IconType.System,
+                execute: () => {
+                    // With text: the helper opens the app on a new conversation through its deep link
+                    // (the text stays in the clipboard too). Without text it just opens the app.
+                    if (prompt) Quickshell.execDetached(["python3", root.aiOpenScriptPath, shortcut.kind, prompt]);
+                    else AiPlanUsage.open(shortcut.kind);
+                }
+            })];
         }
 
         ////////////////// Init ///////////////////
