@@ -912,7 +912,7 @@ Singleton {
             }
 
             property JsonObject sidebar: JsonObject {
-                property list<string> sectionOrder: ["banner", "quickToggles", "sliders", "media", "notifications", "bottom"]
+                property list<string> sectionOrder: ["banner", "quickToggles", "sliders", "media", "notifications", "bottom", "audioMixer"]
                 property bool banner: true
                 property bool bottomGroup: true
                 property bool mediaPlayer: false
@@ -976,6 +976,12 @@ Singleton {
                     property bool showMic: false
                     property bool showVolume: true
                     property bool showBrightness: true
+                }
+
+                property JsonObject audioMixer: JsonObject {
+                    property bool enable: true // sidebar card: pick the output / input device, per-app volume
+                    property bool showApps: true // list the apps that are playing, with a volume slider each
+                    property bool syncEasyEffects: true // also point Easy Effects at the chosen device (when installed)
                 }
             }
 

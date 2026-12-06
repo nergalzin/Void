@@ -24,7 +24,13 @@ Singleton {
             return def;
         return Pipewire.nodes.values.find(n => n.name === root.easyEffectsOutputName && n.isSink && !n.isStream) ?? def;
     }
+    // What Easy Effects is set to (its settings file, read below). "Use default device" is its default.
     property string easyEffectsOutputName: ""
+    property string easyEffectsInputName: ""
+    property bool easyEffectsUseDefaultOutput: true
+    property bool easyEffectsUseDefaultInput: true
+    // Easy Effects is running when its virtual sink exists
+    readonly property bool easyEffectsRunning: Pipewire.nodes.values.some(n => n.name === "easyeffects_sink")
     property PwNode source: Pipewire.defaultAudioSource
     readonly property real hardMaxValue: 2.00 // People keep joking about setting volume to 5172% so...
     property string audioTheme: Config.options.sounds.theme
@@ -84,6 +90,30 @@ Singleton {
             return root.correctType(node, isSink) && !node.isStream
         })
     }
+    // Easy Effects' own virtual devices are not something you pick
+    function isEffectsNode(node) {
+        return /^(easyeffects_|ee_)/.test(node.name ?? "")
+    }
+    function realDevices(isSink) {
+        return root.devices(isSink).filter(node => !root.isEffectsNode(node))
+    }
+    // The device you actually hear / speak on. With Easy Effects running and pinned to a device,
+    // that is the device Easy Effects plays to; otherwise it is the system default.
+    function activeDevice(isSink) {
+        const def = isSink ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource;
+        const viaEffects = root.easyEffectsRunning && (isSink ? !root.easyEffectsUseDefaultOutput : !root.easyEffectsUseDefaultInput);
+        const pinned = isSink ? root.easyEffectsOutputName : root.easyEffectsInputName;
+        if (viaEffects && pinned.length > 0) {
+            const node = root.realDevices(isSink).find(n => n.name === pinned);
+            if (node) return node;
+        }
+        return (def && !root.isEffectsNode(def)) ? def : null;
+    }
+    // True when the sound goes through Easy Effects to the device activeDevice() returns
+    function viaEffects(isSink) {
+        return root.easyEffectsRunning && (isSink ? Pipewire.nodes.values.some(n => n.name === "easyeffects_sink")
+                                                  : Pipewire.nodes.values.some(n => n.name === "easyeffects_source"));
+    }
     readonly property list<var> outputAppNodes: root.appNodes(true)
     readonly property list<var> inputAppNodes: root.appNodes(false)
     readonly property list<var> outputDevices: root.devices(true)
@@ -125,6 +155,20 @@ Singleton {
         Pipewire.preferredDefaultAudioSource = node;
     }
 
+    // Pick the output (isSink) or input device from the sidebar mixer: system default and, when
+    // Easy Effects is installed, Easy Effects too (it only reads its device at startup).
+    readonly property bool switchingDevice: EasyEffects.syncing
+    function selectDevice(isSink, node) {
+        if (!node) return;
+        const def = isSink ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource;
+        // Easy Effects as the system default (older setups): leave it default, it forwards to the device
+        if (!(root.easyEffectsRunning && def && root.isEffectsNode(def))) {
+            if (isSink) root.setDefaultSink(node); else root.setDefaultSource(node);
+        }
+        if (Config.options.sidebar.audioMixer.syncEasyEffects && EasyEffects.available)
+            EasyEffects.syncDevice(isSink, node.name);
+    }
+
     // Internals
     // EasyEffects stores its chosen output device in its dconf-style rc file (native or flatpak).
     Instantiator {
@@ -139,8 +183,17 @@ Singleton {
             watchChanges: true
             onFileChanged: reload()
             onLoaded: {
-                const m = text().match(/^outputDevice=(.+)$/m);
-                if (m && m[1].trim().length > 0) root.easyEffectsOutputName = m[1].trim();
+                const group = name => {
+                    const g = text().match(new RegExp(`^\\[${name}\\]\\s*$([\\s\\S]*?)(?=^\\[|(?![\\s\\S]))`, "m"));
+                    return g ? g[1] : "";
+                };
+                const value = (body, key) => (body.match(new RegExp(`^${key}=(.*)$`, "m"))?.[1] ?? "").trim();
+                const outputs = group("StreamOutputs");
+                const inputs = group("StreamInputs");
+                if (value(outputs, "outputDevice").length > 0) root.easyEffectsOutputName = value(outputs, "outputDevice");
+                if (value(inputs, "inputDevice").length > 0) root.easyEffectsInputName = value(inputs, "inputDevice");
+                root.easyEffectsUseDefaultOutput = value(outputs, "useDefaultOutputDevice") !== "false";
+                root.easyEffectsUseDefaultInput = value(inputs, "useDefaultInputDevice") !== "false";
             }
         }
     }

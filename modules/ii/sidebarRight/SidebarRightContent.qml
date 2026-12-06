@@ -18,6 +18,7 @@ import qs.modules.ii.sidebarRight.quickToggles.classicStyle
 import qs.modules.ii.sidebarRight.bluetoothDevices
 import qs.modules.ii.sidebarRight.nightLight
 import qs.modules.ii.sidebarRight.volumeMixer
+import qs.modules.ii.sidebarRight.audioMixer
 import qs.modules.ii.sidebarRight.wifiNetworks
 import qs.modules.ii.sidebarRight.vpn
 import qs.modules.ii.sidebarRight.iconPicker
@@ -167,6 +168,7 @@ Item {
         "banner": bannerSection,
         "quickToggles": quickTogglesSection,
         "sliders": slidersSection,
+        "audioMixer": audioMixerSection,
         "media": mediaSection,
         "notifications": notificationsSection,
         "bottom": bottomSection
@@ -177,6 +179,8 @@ Item {
         switch (key) {
         case "sliders":
             return sidebar.quickSliders.enable && (sidebar.quickSliders.showMic || sidebar.quickSliders.showVolume || sidebar.quickSliders.showBrightness)
+        case "audioMixer":
+            return sidebar.audioMixer.enable
         case "media":
             return root.activePlayer !== null && sidebar.mediaPlayer
         case "bottom":
@@ -186,11 +190,18 @@ Item {
         }
     }
 
-    readonly property var defaultSectionOrder: ["banner", "quickToggles", "sliders", "media", "notifications", "bottom"]
+    readonly property var defaultSectionOrder: ["banner", "quickToggles", "sliders", "media", "notifications", "bottom", "audioMixer"]
     readonly property var sectionOrder: {
         const saved = Array.from(Config.options.sidebar.sectionOrder).filter(key => defaultSectionOrder.includes(key))
-        const unique = saved.filter((key, i) => saved.indexOf(key) === i)
-        return unique.concat(defaultSectionOrder.filter(key => !unique.includes(key)))
+        const order = saved.filter((key, i) => saved.indexOf(key) === i)
+        // A section added after the user saved his order goes right after the one that precedes it by default
+        for (let i = 0; i < defaultSectionOrder.length; i++) {
+            const key = defaultSectionOrder[i]
+            if (order.includes(key)) continue
+            const before = defaultSectionOrder.slice(0, i).reverse().find(k => order.includes(k))
+            order.splice(before === undefined ? 0 : order.indexOf(before) + 1, 0, key)
+        }
+        return order
     }
 
     Component {
@@ -477,6 +488,14 @@ Item {
         Loader {
             active: root.sectionActive("sliders")
             sourceComponent: QuickSliders {}
+        }
+    }
+
+    Component {
+        id: audioMixerSection
+        Loader {
+            active: root.sectionActive("audioMixer")
+            sourceComponent: AudioMixer {}
         }
     }
 

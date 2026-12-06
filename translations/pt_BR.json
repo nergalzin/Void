@@ -1190,5 +1190,16 @@
   "Open the sidebar AI chat": "Abrir o chat de IA da barra lateral",
   "Open %1": "Abrir %1",
   "Ask": "Perguntar",
-  "Open %1 with the text": "Abrir %1 com o texto"
+  "Open %1 with the text": "Abrir %1 com o texto",
+  "Applying…": "Aplicando…",
+  "No device": "Nenhum dispositivo",
+  "No devices found": "Nenhum dispositivo encontrado",
+  "Apps that play sound will show up here": "Os apps que tocarem som aparecem aqui",
+  "Audio mixer": "Mixer de áudio",
+  "Card with the output and input device pickers and the apps that are playing": "Cartão com a escolha do dispositivo de saída e de entrada e os apps que estão tocando",
+  "Show apps": "Mostrar apps",
+  "Also change the device in Easy Effects": "Trocar o dispositivo também no Easy Effects",
+  "When Easy Effects is installed it keeps its own output and input device, so it is pointed at the one you pick. If it is running it restarts for about a second": "Quando o Easy Effects está instalado ele guarda o próprio dispositivo de saída e entrada, então ele é apontado para o que você escolher. Se estiver rodando, reinicia por cerca de um segundo",
+  "No apps": "Nenhum app",
+  "%1 apps": "%1 apps"
 }

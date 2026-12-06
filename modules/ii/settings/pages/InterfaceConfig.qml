@@ -461,6 +461,46 @@ ContentPage {
                     }
                 }
             }
+
+            ContentSubsection {
+                title: Translation.tr("Audio mixer")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "check"
+                        text: Translation.tr("Enable")
+                        checked: Config.options.sidebar.audioMixer.enable
+                        onCheckedChanged: {
+                            Config.options.sidebar.audioMixer.enable = checked;
+                        }
+                        StyledToolTip {
+                            text: Translation.tr("Card with the output and input device pickers and the apps that are playing")
+                        }
+                    }
+
+                    ConfigSwitch {
+                        buttonIcon: "graphic_eq"
+                        text: Translation.tr("Show apps")
+                        enabled: Config.options.sidebar.audioMixer.enable
+                        checked: Config.options.sidebar.audioMixer.showApps
+                        onCheckedChanged: {
+                            Config.options.sidebar.audioMixer.showApps = checked;
+                        }
+                    }
+
+                    ConfigSwitch {
+                        buttonIcon: "instant_mix"
+                        text: Translation.tr("Also change the device in Easy Effects")
+                        enabled: Config.options.sidebar.audioMixer.enable
+                        checked: Config.options.sidebar.audioMixer.syncEasyEffects
+                        onCheckedChanged: {
+                            Config.options.sidebar.audioMixer.syncEasyEffects = checked;
+                        }
+                        StyledToolTip {
+                            text: Translation.tr("When Easy Effects is installed it keeps its own output and input device, so it is pointed at the one you pick. If it is running it restarts for about a second")
+                        }
+                    }
+                }
+            }
         }
 
         ContentSection {
