@@ -4,6 +4,7 @@ import qs
 import qs.services
 import qs.modules.common
 import qs.modules.common.widgets
+import qs.modules.common.functions
 import qs.modules.ii.sidebarRight.volumeMixer
 import QtQuick
 import QtQuick.Layouts
@@ -15,8 +16,11 @@ import QtQuick.Layouts
 Rectangle {
     id: root
 
-    // Which block is open: "", "output", "input" or "apps" (one at a time)
+    // Which block is open: "", "output", "input" or "apps" (one at a time). Its list opens as a
+    // floating panel next to the card, so the card keeps its height and never pushes the rest of
+    // the sidebar around.
     property string expanded: ""
+    property bool opensUp: true
 
     readonly property real padding: 6
 
@@ -26,7 +30,22 @@ Rectangle {
     color: Appearance.colors.colLayer1
 
     function toggleBlock(key) {
-        root.expanded = root.expanded === key ? "" : key;
+        if (root.expanded === key) {
+            root.expanded = "";
+            return;
+        }
+        // The list opens towards the middle of the window: up when the card is in the lower half
+        let top = root;
+        while (top.parent) top = top.parent;
+        root.opensUp = root.mapToItem(null, 0, root.height / 2).y > top.height / 2;
+        root.expanded = key;
+    }
+
+    Connections {
+        target: GlobalStates
+        function onSidebarRightOpenChanged() {
+            if (!GlobalStates.sidebarRightOpen) root.expanded = "";
+        }
     }
 
     function deviceIcon(node, isSink) {
@@ -51,6 +70,68 @@ Rectangle {
         DeviceBlock { isSink: false }
         AppsBlock {
             visible: Config.options.sidebar.audioMixer.showApps
+        }
+    }
+
+    // The open list: floats above (or below) the card, over the rest of the sidebar
+    Item {
+        id: floating
+        readonly property bool shown: root.expanded !== ""
+        width: root.width
+        height: panel.height
+        y: root.opensUp ? -panel.height - 6 : root.height + 6
+        z: 50
+        visible: opacity > 0.01
+        opacity: floating.shown ? 1 : 0
+
+        Behavior on opacity {
+            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
+        }
+
+        StyledRectangularShadow {
+            target: panel
+        }
+
+        Rectangle {
+            id: panel
+            width: parent.width
+            height: panelContent.implicitHeight + root.padding * 2
+            radius: Appearance.rounding.normal
+            color: Appearance.colors.colLayer3Base
+            border.width: 1
+            border.color: ColorUtils.transparentize(Appearance.colors.colOutlineVariant, 0.4)
+
+            ColumnLayout {
+                id: panelContent
+                anchors {
+                    left: parent.left
+                    right: parent.right
+                    top: parent.top
+                    margins: root.padding
+                }
+                spacing: 2
+
+                // Keep the last list while the panel fades out
+                property string shownKey: ""
+                Connections {
+                    target: root
+                    function onExpandedChanged() {
+                        if (root.expanded !== "") panelContent.shownKey = root.expanded;
+                    }
+                }
+
+                DeviceList {
+                    visible: panelContent.shownKey === "output"
+                    isSink: true
+                }
+                DeviceList {
+                    visible: panelContent.shownKey === "input"
+                    isSink: false
+                }
+                AppsList {
+                    visible: panelContent.shownKey === "apps"
+                }
+            }
         }
     }
 
@@ -149,167 +230,133 @@ Rectangle {
         }
     }
 
-    // Animated drawer that shows its content when `open`
-    component Drawer: Item {
-        id: drawer
-        property bool open: false
-        default property alias contentData: inner.data
-
-        Layout.fillWidth: true
-        implicitHeight: drawer.open ? inner.implicitHeight : 0
-        clip: true
-        visible: implicitHeight > 0.5
-
-        Behavior on implicitHeight {
-            animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
-        }
-
-        ColumnLayout {
-            id: inner
-            anchors {
-                left: parent.left
-                right: parent.right
-                top: parent.top
-            }
-            spacing: 2
-        }
-    }
-
-    component DeviceBlock: ColumnLayout {
+    // Output / Input row of the card
+    component DeviceBlock: BlockHeader {
         id: block
         required property bool isSink
         readonly property string key: block.isSink ? "output" : "input"
-        readonly property bool open: root.expanded === block.key
-        readonly property list<var> devices: Audio.realDevices(block.isSink)
         readonly property var active: Audio.activeDevice(block.isSink)
 
-        Layout.fillWidth: true
-        spacing: 0
+        symbol: root.deviceIcon(block.active, block.isSink)
+        title: block.isSink ? Translation.tr("Output") : Translation.tr("Input")
+        subtitle: Audio.switchingDevice ? Translation.tr("Applying…")
+            : (block.active ? Audio.friendlyDeviceName(block.active) : Translation.tr("No device"))
+        open: root.expanded === block.key
+        effects: Audio.viaEffects(block.isSink)
+        onClicked: root.toggleBlock(block.key)
+    }
 
-        BlockHeader {
-            symbol: root.deviceIcon(block.active, block.isSink)
-            title: block.isSink ? Translation.tr("Output") : Translation.tr("Input")
-            subtitle: Audio.switchingDevice ? Translation.tr("Applying…")
-                : (block.active ? Audio.friendlyDeviceName(block.active) : Translation.tr("No device"))
-            open: block.open
-            effects: Audio.viaEffects(block.isSink)
-            onClicked: root.toggleBlock(block.key)
+    // Apps row of the card
+    component AppsBlock: BlockHeader {
+        id: apps
+        readonly property int count: Audio.outputAppGroupKeys.length
+
+        symbol: "graphic_eq"
+        title: Translation.tr("Apps")
+        subtitle: apps.count === 0 ? Translation.tr("No apps")
+            : Translation.tr("%1 apps").arg(apps.count)
+        open: root.expanded === "apps"
+        onClicked: root.toggleBlock("apps")
+    }
+
+    // The devices of the floating panel
+    component DeviceList: ColumnLayout {
+        id: list
+        required property bool isSink
+        readonly property list<var> devices: Audio.realDevices(list.isSink)
+        readonly property var active: Audio.activeDevice(list.isSink)
+
+        Layout.fillWidth: true
+        spacing: 2
+
+        Repeater {
+            model: list.devices
+
+            delegate: RippleButton {
+                id: item
+                required property var modelData
+                readonly property bool current: item.modelData.id === list.active?.id
+
+                Layout.fillWidth: true
+                implicitHeight: 40
+                buttonRadius: Appearance.rounding.small
+                enabled: !Audio.switchingDevice
+                toggled: item.current
+                colBackgroundToggled: Appearance.colors.colSecondaryContainer
+                colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
+                colRippleToggled: Appearance.colors.colSecondaryContainerActive
+                onClicked: Audio.selectDevice(list.isSink, item.modelData)
+
+                contentItem: RowLayout {
+                    spacing: 10
+
+                    MaterialSymbol {
+                        Layout.leftMargin: 10
+                        iconSize: 20
+                        text: root.deviceIcon(item.modelData, list.isSink)
+                        color: item.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
+                    }
+                    StyledText {
+                        Layout.fillWidth: true
+                        elide: Text.ElideRight
+                        font.pixelSize: Appearance.font.pixelSize.small
+                        color: item.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
+                        text: Audio.friendlyDeviceName(item.modelData)
+                    }
+                    MaterialSymbol {
+                        Layout.rightMargin: 10
+                        visible: item.current
+                        iconSize: 20
+                        text: "check"
+                        color: Appearance.colors.colOnSecondaryContainer
+                    }
+                }
+            }
         }
 
-        Drawer {
-            open: block.open
+        StyledText {
+            visible: list.devices.length === 0
+            Layout.fillWidth: true
+            Layout.margins: 10
+            font.pixelSize: Appearance.font.pixelSize.small
+            color: Appearance.colors.colSubtext
+            text: Translation.tr("No devices found")
+        }
+    }
+
+    // The apps of the floating panel: one volume slider each (scrolls when there are many)
+    component AppsList: StyledFlickable {
+        id: appsFlick
+        Layout.fillWidth: true
+        Layout.preferredHeight: Math.min(appsColumn.implicitHeight, 260)
+        contentHeight: appsColumn.implicitHeight
+        clip: true
+
+        ColumnLayout {
+            id: appsColumn
+            width: appsFlick.width
+            spacing: 6
 
             Repeater {
-                model: block.devices
+                model: Audio.outputAppGroupKeys
 
-                delegate: RippleButton {
-                    id: item
-                    required property var modelData
-                    readonly property bool current: item.modelData.id === block.active?.id
-
+                delegate: VolumeMixerEntry {
+                    required property string modelData
                     Layout.fillWidth: true
                     Layout.leftMargin: 8
-                    implicitHeight: 40
-                    buttonRadius: Appearance.rounding.small
-                    enabled: !Audio.switchingDevice
-                    toggled: item.current
-                    colBackgroundToggled: Appearance.colors.colSecondaryContainer
-                    colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
-                    colRippleToggled: Appearance.colors.colSecondaryContainerActive
-                    onClicked: Audio.selectDevice(block.isSink, item.modelData)
-
-                    contentItem: RowLayout {
-                        spacing: 10
-
-                        MaterialSymbol {
-                            Layout.leftMargin: 10
-                            iconSize: 20
-                            text: root.deviceIcon(item.modelData, block.isSink)
-                            color: item.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
-                        }
-                        StyledText {
-                            Layout.fillWidth: true
-                            elide: Text.ElideRight
-                            font.pixelSize: Appearance.font.pixelSize.small
-                            color: item.current ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer1
-                            text: Audio.friendlyDeviceName(item.modelData)
-                        }
-                        MaterialSymbol {
-                            Layout.rightMargin: 10
-                            visible: item.current
-                            iconSize: 20
-                            text: "check"
-                            color: Appearance.colors.colOnSecondaryContainer
-                        }
-                    }
+                    Layout.rightMargin: 8
+                    isSink: true
+                    groupKey: modelData
                 }
             }
 
             StyledText {
-                visible: block.devices.length === 0
+                visible: Audio.outputAppGroupKeys.length === 0
                 Layout.fillWidth: true
                 Layout.margins: 10
                 font.pixelSize: Appearance.font.pixelSize.small
                 color: Appearance.colors.colSubtext
-                text: Translation.tr("No devices found")
-            }
-        }
-    }
-
-    component AppsBlock: ColumnLayout {
-        id: apps
-        readonly property bool open: root.expanded === "apps"
-        readonly property int count: Audio.outputAppGroupKeys.length
-
-        Layout.fillWidth: true
-        spacing: 0
-
-        BlockHeader {
-            symbol: "graphic_eq"
-            title: Translation.tr("Apps")
-            subtitle: apps.count === 0 ? Translation.tr("No apps")
-                : Translation.tr("%1 apps").arg(apps.count)
-            open: apps.open
-            onClicked: root.toggleBlock("apps")
-        }
-
-        Drawer {
-            open: apps.open
-
-            StyledFlickable {
-                id: appsFlick
-                Layout.fillWidth: true
-                Layout.preferredHeight: Math.min(appsColumn.implicitHeight, 190)
-                contentHeight: appsColumn.implicitHeight
-                clip: true
-
-                ColumnLayout {
-                    id: appsColumn
-                    width: appsFlick.width
-                    spacing: 6
-
-                    Repeater {
-                        model: Audio.outputAppGroupKeys
-
-                        delegate: VolumeMixerEntry {
-                            required property string modelData
-                            Layout.fillWidth: true
-                            Layout.leftMargin: 8
-                            Layout.rightMargin: 8
-                            isSink: true
-                            groupKey: modelData
-                        }
-                    }
-
-                    StyledText {
-                        visible: apps.count === 0
-                        Layout.fillWidth: true
-                        Layout.margins: 10
-                        font.pixelSize: Appearance.font.pixelSize.small
-                        color: Appearance.colors.colSubtext
-                        text: Translation.tr("Apps that play sound will show up here")
-                    }
-                }
+                text: Translation.tr("Apps that play sound will show up here")
             }
         }
     }
