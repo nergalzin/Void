@@ -1,6 +1,7 @@
 import qs
 import QtQuick
 import QtQuick.Layouts
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 import qs.services
@@ -174,19 +175,31 @@ ContentPage {
                 }
 
                 Rectangle {
+                    id: previewBox
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 190
+                    // Show the whole image: height follows its aspect ratio.
+                    Layout.preferredHeight: page.imageOk && previewImage.implicitWidth > 0
+                        ? Math.min(width * previewImage.implicitHeight / previewImage.implicitWidth, 420)
+                        : 190
                     radius: Appearance.rounding.normal
                     color: Appearance.colors.colLayer2
-                    clip: true
 
                     Image {
+                        id: previewImage
                         anchors.fill: parent
                         visible: page.imageOk
                         source: page.imageOk ? "file://" + page.imagePath : ""
-                        fillMode: Image.PreserveAspectCrop
+                        fillMode: Image.PreserveAspectFit
                         asynchronous: true
-                        sourceSize.width: 800
+                        sourceSize.width: 1200
+                        layer.enabled: true
+                        layer.effect: OpacityMask {
+                            maskSource: Rectangle {
+                                width: previewBox.width
+                                height: previewBox.height
+                                radius: previewBox.radius
+                            }
+                        }
                     }
                     StyledText {
                         anchors.centerIn: parent
