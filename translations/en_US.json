@@ -1219,5 +1219,7 @@
   "Original": "Original",
   "No overlap": "No overlap",
   "Comfortable": "Comfortable",
-  "Airy": "Airy"
+  "Airy": "Airy",
+  "%1 can't see images, so the attachment was removed and nothing was sent. Pick a model with the Vision badge (for example `ollama pull llava` or `gemma3`) or send the message again without the image.": "%1 can't see images, so the attachment was removed and nothing was sent. Pick a model with the Vision badge (for example `ollama pull llava` or `gemma3`) or send the message again without the image.",
+  "%1 can't see images. Pick a model with the Vision badge or remove the attachment.": "%1 can't see images. Pick a model with the Vision badge or remove the attachment."
 }

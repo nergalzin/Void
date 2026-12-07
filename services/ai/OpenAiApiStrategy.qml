@@ -40,8 +40,10 @@ ApiStrategy {
         return model.endpoint;
     }
 
-    function buildRequestData(model: AiModel, messages, systemPrompt: string, temperature: real, tools: list<var>, filePath: string) {
-        const hasPendingFile = (filePath && filePath.length > 0);
+    function buildRequestData(model: AiModel, messages, systemPrompt: string, temperature: real, tools: list<var>, filePath: string, allowImages: bool) {
+        // A model without vision rejects the whole request when it carries an image, so
+        // images (the pending one and the ones of older messages) are left out then.
+        const hasPendingFile = allowImages && (filePath && filePath.length > 0);
 
         let formattedMessages = [
             { role: "system", content: systemPrompt }
@@ -55,7 +57,7 @@ ApiStrategy {
             let imagePath = "";
             if (isLastMessage && hasPendingFile) {
                 imagePath = CF.FileUtils.trimFileProtocol(filePath);
-            } else if (message.localFilePath && message.localFilePath.length > 0) {
+            } else if (allowImages && message.localFilePath && message.localFilePath.length > 0) {
                 imagePath = CF.FileUtils.trimFileProtocol(message.localFilePath);
             }
 

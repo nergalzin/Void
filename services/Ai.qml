@@ -152,6 +152,14 @@ Singleton {
     }
     readonly property bool currentModelSupportsTools: root.modelSupportsTools(root.currentModelId)
 
+    // Does the model understand images? Same rule: unknown counts as yes.
+    function modelSupportsVision(modelId) {
+        const info = root.ollamaInfo[root.models[modelId]?.model ?? ""];
+        if (!info || !info.capabilitiesKnown) return true;
+        return info.capabilities.includes("vision");
+    }
+    readonly property bool currentModelSupportsVision: root.modelSupportsVision(root.currentModelId)
+
     readonly property int functionsTotal: Object.keys(root.functionSwitch).length
     readonly property int functionsEnabled: Object.keys(root.functionSwitch).filter(n => root.isFunctionEnabled(n)).length
 
@@ -1000,7 +1008,7 @@ Singleton {
             const endpoint = root.currentApiStrategy.buildEndpoint(model);
             const messageArray = root.messageIDs.map(id => root.messageByID[id]);
             const filteredMessageArray = messageArray.filter(message => message.role !== Ai.interfaceRole);
-            const data = root.currentApiStrategy.buildRequestData(model, filteredMessageArray, root.systemPrompt, root.temperature, root.effectiveTools(), root.pendingFilePath);
+            const data = root.currentApiStrategy.buildRequestData(model, filteredMessageArray, root.systemPrompt, root.temperature, root.effectiveTools(), root.pendingFilePath, root.currentModelSupportsVision);
             // console.log("[Ai] Request data: ", JSON.stringify(data, null, 2));
 
             let requestHeaders = {
@@ -1035,7 +1043,7 @@ Singleton {
 
             /* Create extra setup when there's an attached file */
             let scriptFileSetupContent = ""
-            if (root.pendingFilePath && root.pendingFilePath.length > 0) {
+            if (root.pendingFilePath && root.pendingFilePath.length > 0 && root.currentModelSupportsVision) {
                 requester.message.localFilePath = root.pendingFilePath;
                 scriptFileSetupContent = requester.currentStrategy.buildScriptFileSetup(root.pendingFilePath);
                 root.pendingFilePath = ""
@@ -1109,6 +1117,13 @@ Singleton {
     function sendUserMessage(message) {
         if (message.length === 0) return;
         const attached = root.pendingFilePath;
+        if (attached.length > 0 && !root.currentModelSupportsVision) {
+            // Sending it would make the model refuse the whole request; so the image is
+            // not sent and nothing is answered as if the model had seen it.
+            root.pendingFilePath = "";
+            root.addMessage(Translation.tr("%1 can't see images, so the attachment was removed and nothing was sent. Pick a model with the Vision badge (for example `ollama pull llava` or `gemma3`) or send the message again without the image.").arg(root.getModel().name), root.interfaceRole);
+            return;
+        }
         if (root.gameFreed && !root.gameWarned) {
             root.gameWarned = true;
             root.addMessage(Translation.tr("A game is running. The model loads into the GPU for this answer and is unloaded right after."), root.interfaceRole);

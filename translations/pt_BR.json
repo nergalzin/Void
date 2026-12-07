@@ -1201,5 +1201,7 @@
   "Also change the device in Easy Effects": "Trocar o dispositivo também no Easy Effects",
   "When Easy Effects is installed it keeps its own output and input device, so it is pointed at the one you pick. If it is running it restarts for about a second": "Quando o Easy Effects está instalado ele guarda o próprio dispositivo de saída e entrada, então ele é apontado para o que você escolher. Se estiver rodando, reinicia por cerca de um segundo",
   "No apps": "Nenhum app",
-  "%1 apps": "%1 apps"
+  "%1 apps": "%1 apps",
+  "%1 can't see images, so the attachment was removed and nothing was sent. Pick a model with the Vision badge (for example `ollama pull llava` or `gemma3`) or send the message again without the image.": "%1 não enxerga imagens, então o anexo foi removido e nada foi enviado. Escolha um modelo com o selo Visão (por exemplo `ollama pull llava` ou `gemma3`) ou envie a mensagem de novo sem a imagem.",
+  "%1 can't see images. Pick a model with the Vision badge or remove the attachment.": "%1 não enxerga imagens. Escolha um modelo com o selo Visão ou remova o anexo."
 }

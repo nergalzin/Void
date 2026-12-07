@@ -13,6 +13,8 @@ Rectangle {
 
     signal remove()
     property bool canRemove: true
+    property bool warnNoVision: false   // the chosen model can't see images
+    property string warnNoVisionText: ""
     property string filePath: ""
     property string mimeType: ""
     property real maxHeight: 200
@@ -114,6 +116,25 @@ Rectangle {
                 }
 
                 onClicked: root.remove()
+            }
+        }
+
+        RowLayout { // The model can't see this attachment
+            visible: root.warnNoVision
+            Layout.fillWidth: true
+            spacing: 6
+            MaterialSymbol {
+                Layout.alignment: Qt.AlignTop
+                text: "warning"
+                iconSize: Appearance.font.pixelSize.larger
+                color: Appearance.colors.colError
+            }
+            StyledText {
+                Layout.fillWidth: true
+                text: root.warnNoVisionText
+                font.pixelSize: Appearance.font.pixelSize.smaller
+                color: Appearance.colors.colError
+                wrapMode: Text.Wrap
             }
         }
 

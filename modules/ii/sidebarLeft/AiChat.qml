@@ -637,6 +637,8 @@ Inline w/ backslash and round brackets \\(e^{i\\pi} + 1 = 0\\)
                     margins: visible ? 5 : 0
                 }
                 filePath: Ai.pendingFilePath
+                warnNoVision: !Ai.currentModelSupportsVision
+                warnNoVisionText: Translation.tr("%1 can't see images. Pick a model with the Vision badge or remove the attachment.").arg(Ai.getModel().name)
                 onRemove: Ai.attachFile("")
             }
 
