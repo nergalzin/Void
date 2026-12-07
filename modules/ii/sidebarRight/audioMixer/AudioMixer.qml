@@ -21,6 +21,10 @@ Rectangle {
     // the sidebar around.
     property string expanded: ""
     property bool opensUp: true
+    // Item that hosts the floating list. It has to be an ancestor that covers the whole sidebar:
+    // Qt Quick does not deliver pointer events to an item drawn outside the bounds of its parent,
+    // so a list parented to this card (which is only 168 px tall) is visible but not clickable.
+    property Item overlayParent: null
 
     readonly property real padding: 6
 
@@ -77,9 +81,23 @@ Rectangle {
     Item {
         id: floating
         readonly property bool shown: root.expanded !== ""
+        // Where the card is, in the coordinates of the item hosting the list
+        property point origin: Qt.point(0, 0)
+        function updateOrigin() {
+            if (floating.parent) floating.origin = root.mapToItem(floating.parent, 0, 0);
+        }
+        parent: root.overlayParent ?? root
+        onShownChanged: if (shown) floating.updateOrigin()
+        Timer {
+            interval: 100
+            repeat: true
+            running: floating.shown
+            onTriggered: floating.updateOrigin()
+        }
         width: root.width
         height: panel.height
-        y: root.opensUp ? -panel.height - 6 : root.height + 6
+        x: floating.origin.x
+        y: floating.origin.y + (root.opensUp ? -panel.height - 6 : root.height + 6)
         z: 50
         visible: opacity > 0.01
         opacity: floating.shown ? 1 : 0

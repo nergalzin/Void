@@ -495,7 +495,7 @@ Item {
         id: audioMixerSection
         Loader {
             active: root.sectionActive("audioMixer")
-            sourceComponent: AudioMixer {}
+            sourceComponent: AudioMixer { overlayParent: sidebarRightBackground }
         }
     }
 
