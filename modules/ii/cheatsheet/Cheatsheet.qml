@@ -18,8 +18,9 @@ import "CheatsheetData.js" as CheatsheetData
  *  - Keybinds: categories as cards in a masonry grid, filter field at the bottom
  *  - System: PC specs and live usage/temperatures (SystemInfoPage.qml)
  *  - AI usage: Claude and ChatGPT plan limits from the local Claude Code / Codex logins (AiUsagePage.qml)
+ *  - Fans: GPU fan curves through the CoolerControl daemon (FanCurvePage.qml)
  * Toggle with the "cheatsheetToggle" global shortcut (Super + / by default) or
- * `qs ipc call cheatsheet toggle|keybinds|system|ai`. Ctrl+Tab switches tabs.
+ * `qs ipc call cheatsheet toggle|keybinds|system|ai|fans`. Ctrl+Tab switches tabs.
  */
 Scope {
     id: root
@@ -33,12 +34,13 @@ Scope {
     })
     readonly property bool splitButtons: Config.options.cheatsheet.splitButtons
     readonly property bool fullscreen: Config.options.cheatsheet.displayMode === "fullscreen"
-    // 0 = Keybinds, 1 = System, 2 = AI usage. Kept between openings.
+    // 0 = Keybinds, 1 = System, 2 = AI usage, 3 = Fans. Kept between openings.
     property int currentTab: 0
     readonly property var tabs: [
         { "name": Translation.tr("Keybinds"), "icon": "keyboard" },
         { "name": Translation.tr("System"), "icon": "monitor_heart" },
-        { "name": Translation.tr("AI usage"), "icon": "token" }
+        { "name": Translation.tr("AI usage"), "icon": "token" },
+        { "name": Translation.tr("Fans"), "icon": "mode_fan" }
     ]
     readonly property int keyFontSize: Config.options.cheatsheet.fontSize.key
     readonly property int commentFontSize: Config.options.cheatsheet.fontSize.comment
@@ -115,7 +117,8 @@ Scope {
                 onWantedHeightChanged: if (panelWindow.query.length === 0) naturalHeight = wantedHeight
                 readonly property real systemHeight: 16 + titleBar.implicitHeight + 14 + systemPage.implicitHeight + 20
                 readonly property real claudeHeight: 16 + titleBar.implicitHeight + 14 + claudePage.implicitHeight + 20
-                readonly property real tabHeight: root.currentTab === 1 ? systemHeight : root.currentTab === 2 ? claudeHeight : naturalHeight
+                readonly property real fansHeight: 16 + titleBar.implicitHeight + 14 + fansPage.implicitHeight + 20
+                readonly property real tabHeight: root.currentTab === 1 ? systemHeight : root.currentTab === 2 ? claudeHeight : root.currentTab === 3 ? fansHeight : naturalHeight
                 height: root.fullscreen ? parent.height : Math.min(parent.height - 100, Math.max(tabHeight, 360))
                 Behavior on height {
                     enabled: !root.fullscreen
@@ -327,6 +330,31 @@ Scope {
                         width: Math.min(claudeFlickable.width, 1300)
                         anchors.horizontalCenter: parent.horizontalCenter
                         active: root.currentTab === 2
+                    }
+                }
+
+                // GPU fan curves (CoolerControl)
+                StyledFlickable {
+                    id: fansFlickable
+                    visible: root.currentTab === 3
+                    anchors {
+                        top: titleBar.bottom
+                        bottom: parent.bottom
+                        left: parent.left
+                        right: parent.right
+                        topMargin: 14
+                        bottomMargin: 14
+                        leftMargin: 14
+                        rightMargin: 14
+                    }
+                    clip: true
+                    contentWidth: width
+                    contentHeight: fansPage.implicitHeight
+                    FanCurvePage {
+                        id: fansPage
+                        width: Math.min(fansFlickable.width, 1300)
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        active: root.currentTab === 3
                     }
                 }
 
@@ -564,6 +592,10 @@ Scope {
             root.currentTab = 2;
             GlobalStates.cheatsheetOpen = true;
         }
+        function fans(): void {
+            root.currentTab = 3;
+            GlobalStates.cheatsheetOpen = true;
+        }
     }
 
     CompositorGlobalShortcut {
@@ -590,6 +622,20 @@ Scope {
         name: "systemInfoToggle"
         description: "Toggles the system info (hardware/temperatures) tab"
         onPressed: root.toggleSystemInfo()
+    }
+
+    // Opens straight on the Fans tab (GPU fan curves); closes it if already there.
+    CompositorGlobalShortcut {
+        name: "fanCurvesToggle"
+        description: "Toggles the GPU fan curves (CoolerControl) tab"
+        onPressed: {
+            if (GlobalStates.cheatsheetOpen && root.currentTab === 3) {
+                GlobalStates.cheatsheetOpen = false;
+            } else {
+                root.currentTab = 3;
+                GlobalStates.cheatsheetOpen = true;
+            }
+        }
     }
 
     // Same toggle for the bar's resources widget (click)

@@ -17,6 +17,7 @@ Customized and maintained by **[@nergalzin](https://github.com/nergalzin)**
 | 🖥️ **System tab** | The cheat sheet has a second tab, **System** (`Ctrl + Tab`): CPU, GPU and memory specs, live CPU/GPU usage, temperatures, clocks, VRAM, RAM/swap and per-drive usage for every HDD/SSD/NVMe. AMD, NVIDIA and Intel; no root needed. Clicking the bar's resources widget also opens this tab (click again to close). |
 | 💽 **Drive health** | Each drive card in the **System** tab shows its **SMART health**: a *Good / Caution / Bad* badge, remaining life (NVMe and SSDs that report it), power-on time and total data written, plus a *Details* list (reallocated / pending / uncorrectable sectors, spare blocks, media errors, temperature…) with a plain-language hint per row. Values are read from **UDisks2** (the same data GNOME Disks shows), so no root, `smartctl` or sudoers rule is needed, and nothing is written to the drive or started on it (no self-tests). USB sticks and drives without SMART show *SMART not available*. Needs the `udisks2` service (installed with most desktops). |
 | 🤖 **AI usage tab** | Third cheat sheet tab with the plan limits of **Claude** and **ChatGPT** side by side, each with its logo: usage %, reset countdowns (Claude: 5-hour session + weekly, plus per-model limits when your plan has them; ChatGPT/Codex: the plan's usage windows), extra usage / credits and Claude's weekly usage per product. Reads the local **Claude Code** (`~/.claude/.credentials.json`) and **Codex / ChatGPT desktop** (`~/.codex/auth.json`) logins; **both are off by default** — turn each one on with the button in the tab or in *Settings › Interface › Cheat sheet › AI usage tab*; until then nothing is read or sent. Tokens are only sent to `api.anthropic.com` / `chatgpt.com` and are never refreshed by the shell. Uses the same unofficial endpoints as Claude Code's `/usage` and Codex's `/status`, so it may break if they change. |
+| 🌀 **Fans tab (CoolerControl)** | Fourth cheat sheet tab that controls the **GPU fan** through the [CoolerControl](https://gitlab.com/coolercontrol/coolercontrol) daemon: live GPU temperatures and fan speed, a list of curves (plus the driver's automatic control) where clicking only **selects** and the **Apply** / **Delete** buttons act on the selection (an *In use* badge marks what the fan follows), and a graph editor for the selected curve — drag points, click to add, right-click to remove, choose the temperature sensor, rename, create, *Save* or *Save and apply*. The speed can only stay the same or rise with temperature, and the point count/temperature range follow what the card accepts (e.g. 2–5 points, 25–100 °C on RDNA). Needs `coolercontrold` running and an access token (see *Fans tab setup* below); it only talks to the daemon on this PC. Open it with `qs ipc call cheatsheet fans` or the optional `fanCurvesToggle` keybind. |
 | 📊 **AI Usage bar widget** | The bar's *AI Usage* widget shows **Claude Code** and **Codex** side by side, each with its own logo and the plan usage % (Claude: 5-hour session; Codex: the plan window, e.g. monthly on Go). Hover for every limit with progress bars and reset countdown + time (Claude 5-hour and weekly, Codex plan windows, extra usage/credits when on) plus the Claude Code sessions running on the PC. Click the Claude logo to open the **Claude** app, the Codex logo to open the **ChatGPT desktop** app (falls back to the website). Show/hide each one in *Settings › Bar › AI Usage*; the numbers use the same opt-in switches as the AI usage tab (off by default; until on, the widget shows "—"). |
 | 🎛️ **Cheat sheet styling** | *Settings › Interface › Cheat sheet*: window or fullscreen mode, Super key symbol (Arch, ⌘, Windows… Nerd Font glyphs), macOS-style modifier symbols, F-key and mouse symbols, split keycaps, font sizes. Same `cheatsheet.*` options as illogical-impulse. |
 | 🌙 **Night light menu** | Right-click the night light button in the right sidebar (or *Settings › General › Night light*): set the **on/off times** of the automatic schedule, the color temperature, and what happens **when the PC starts** (off, on, or follow the schedule). Starts **off** by default. |
@@ -159,6 +160,26 @@ To open the cheat sheet straight on the **System** tab (hardware, usage, tempera
 hl.unbind("SUPER + SHIFT + T") -- free the old screen translator bind
 hl.bind("SUPER + SHIFT + T", hl.dsp.global("quickshell:systemInfoToggle"), {description = "Utilities: System info and temperatures"})
 ```
+
+### 🌀 Fans tab setup (CoolerControl) (optional)
+
+1. Install and start CoolerControl: `sudo pacman -S coolercontrol` (or the AUR/your distro package), then `sudo systemctl enable --now coolercontrold`.
+2. Open CoolerControl (app or `http://127.0.0.1:11987`), go to **Settings › Access Tokens** and create a token **with write access**.
+3. Save the token in your keyring (paste it when asked; nothing is shown):
+
+```bash
+read -rsp "CoolerControl token: " t; printf %s "$t" | secret-tool store --label="CoolerControl (Void)" service void-coolercontrol; unset t
+```
+
+4. Open the cheat sheet (`Super + /`) and go to the **Fans** tab (`Ctrl + Tab`).
+
+Optional keybind in `~/.config/hypr/custom/keybinds.lua`:
+
+```lua
+hl.bind("SUPER + SHIFT + F", hl.dsp.global("quickshell:fanCurvesToggle"), {description = "Utilities: GPU fan curves"})
+```
+
+To remove the access: delete the token in CoolerControl and run `secret-tool clear service void-coolercontrol`.
 
 ### 🔐 Login screen (SDDM) (optional)
 
