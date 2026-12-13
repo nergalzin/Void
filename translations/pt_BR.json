@@ -1542,6 +1542,10 @@
   "Master size": "Tamanho do master",
   "Material follows your wallpaper": "O Material segue o seu wallpaper",
   "Max media width": "Largura máxima da mídia",
+  "Player page in the left sidebar": "Página do player na barra lateral esquerda",
+  "Chat page in the left sidebar": "Página de chat na barra lateral esquerda",
+  "Offline translation, nothing leaves this PC": "Tradução offline, nada sai deste PC",
+  "Anime image browser": "Navegador de imagens de anime",
   "Media Player": "Player de mídia",
   "Media info": "Info da mídia",
   "Media player": "Player de mídia",
@@ -1791,5 +1795,6 @@
   "Clear all": "Limpar tudo",
   "Dial style": "Estilo do mostrador",
   "example.com (one per line)": "exemplo.com (um por linha)",
-  "Install (Brazilian Portuguese)": "Instalar (português do Brasil)"
+  "Install (Brazilian Portuguese)": "Instalar (português do Brasil)",
+  "OCR languages": "Idiomas do OCR"
 }
