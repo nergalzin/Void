@@ -449,11 +449,11 @@ Singleton {
     readonly property real barFrameLine: barFrameLineEnabled ? Config.options.bar.frameThickness : 0
 
     // The Material look of the bar widgets (highlighted pills, round buttons): always
-    // in M3 / M3 Hug, and optionally in the Hug styles (horizontal bar only)
+    // in M3 / M3 Hug and in the Hug styles (horizontal bar only)
     readonly property bool barMaterialLook: {
         const style = Config.options.bar.cornerStyle
         if (style === 3 || style === 4) return true
-        return (style === 0 || style === 6) && Config.options.bar.hugHighlight && !Config.options.bar.vertical
+        return (style === 0 || style === 6) && !Config.options.bar.vertical
     }
 
     sizes: QtObject {
