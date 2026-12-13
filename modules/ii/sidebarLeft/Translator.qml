@@ -342,8 +342,8 @@ Item {
             RippleButtonWithIcon {
                 Layout.alignment: Qt.AlignHCenter
                 materialIcon: "download"
-                mainText: Translation.tr("Install (Portuguese)")
-                onClicked: Quickshell.execDetached(["kitty", "--hold", "bash", root.setupScript, "pt"])
+                mainText: Translation.tr("Install (Brazilian Portuguese)")
+                onClicked: Quickshell.execDetached(["kitty", "--hold", "bash", root.setupScript, "pb"])
             }
             RippleButtonWithIcon {
                 Layout.alignment: Qt.AlignHCenter

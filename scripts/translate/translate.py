@@ -6,7 +6,7 @@ Models are Argos Translate packages (CTranslate2 + SentencePiece) stored in
 `install`, which downloads language packages once. `translate` and `list` block
 every socket, so no text can leave the machine even by accident.
 
-  translate.py install pt es        # downloads en<->pt and en<->es
+  translate.py install pb es        # downloads en<->pb (Brazilian Portuguese) and en<->es
   translate.py list                 # installed languages, one "code<TAB>name" per line
   translate.py translate --from auto --to pt < text
   translate.py screen --image shot.png --crop x,y,w,h --out crop.png --to pt   # OCR + translate, JSON
@@ -40,6 +40,16 @@ def installed():
         except Exception:
             continue
     return found
+
+
+def pick_source(guess, have):
+    """Maps a langdetect code to an installed Argos code (Brazilian Portuguese is 'pb' in Argos)."""
+    installed_codes = {c for pair in have for c in pair}
+    if guess in installed_codes:
+        return guess
+    if guess == "pt" and "pb" in installed_codes:
+        return "pb"
+    return "en"
 
 
 def cmd_install(codes):
@@ -131,7 +141,7 @@ def cmd_translate(src, dst, text):
             guess = detect(text).split("-")[0]
         except Exception:
             guess = "en"
-        src = guess if any(guess in (a, b) for a, b in have) else "en"
+        src = pick_source(guess, have)
     if src == dst:
         print(text, end="")
         return
@@ -163,7 +173,7 @@ def translate_many(texts, src, dst):
             guess = detect(joined).split("-")[0]
         except Exception:
             guess = "en"
-        src = guess if any(guess in (a, b) for a, b in have) else "en"
+        src = pick_source(guess, have)
     if src == dst:
         return list(texts), src
     if (src, dst) in have:
