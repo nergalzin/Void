@@ -29,7 +29,7 @@ def run_ocr(path, langs, short):
         conf, text = float(r[10]), r[11].strip()
         if not text or conf < 30:
             continue
-        score += conf * len(text)
+        score += conf * sum(c.isalpha() for c in text)  # letters only: punctuation noise from bad passes scores ~0
         key = (r[2], r[3])  # block, paragraph
         x, y, w, h = map(int, r[6:10])
         b = blocks.setdefault(key, {"lines": {}, "x0": x, "y0": y, "x1": x + w, "y1": y + h})
@@ -56,41 +56,92 @@ def colors(img, b):
     return f"#{r:02x}{g:02x}{bl:02x}", ("#101010" if lum > 140 else "#f5f5f5")
 
 
+def outline_mask(img, lo_rgb, bright_test):
+    """Text pixels = pixels of the subtitle colour that sit next to the dark outline.
+    Returns an 'L' image, black text on white, ready for OCR."""
+    from PIL import Image, ImageChops, ImageFilter
+    gray = img.convert("L")
+    dark = gray.point(lambda v: 255 if v <= 70 else 0)
+    near_dark = dark.filter(ImageFilter.MaxFilter(7))  # within ~3 px of an outline pixel
+    bright = bright_test(img)
+    text = ImageChops.multiply(bright, near_dark)
+    text = text.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))  # close tiny gaps
+    return text.point(lambda v: 0 if v >= 128 else 255)
+
+
+def white_test(img):
+    from PIL import Image
+    r, g, b = img.split()
+    lo = lambda v: 255 if v >= 190 else 0
+    from PIL import ImageChops
+    return ImageChops.multiply(ImageChops.multiply(r.point(lo), g.point(lo)), b.point(lo))
+
+
+def yellow_test(img):
+    from PIL import ImageChops
+    r, g, b = img.split()
+    return ImageChops.multiply(ImageChops.multiply(r.point(lambda v: 255 if v >= 190 else 0), g.point(lambda v: 255 if v >= 170 else 0)), b.point(lambda v: 255 if v < 160 else 0))
+
+
+def build_variants(img):
+    from PIL import ImageOps
+    variants = [("gray", ImageOps.autocontrast(img.convert("L")))]
+    for name, test in (("white", white_test), ("yellow", yellow_test)):
+        variants.append((name + "-outline", outline_mask(img, None, test)))
+        variants.append((name, test(img).point(lambda v: 0 if v == 255 else 255)))
+    return variants
+
+
+def pad(im, n=24):
+    from PIL import ImageOps
+    return ImageOps.expand(im, border=n, fill=255)
+
+
+def clean(text):
+    import re
+    text = re.sub(r"(^|\s)[|!l](?=\s?[A-Za-z]{2,})", lambda m: m.group(1) + "I", text) if re.match(r"^[|]\s", text) else text
+    text = re.sub(r"(^|\s)\|(\s|')", lambda m: m.group(1) + "I" + m.group(2), text)
+    text = re.sub(r"^I[l|]\s", "I ", text)  # "Il can't" -> "I can't"
+    text = re.sub(r"\s+([,.!?;:])", r"\1", text)
+    return text.strip()
+
+
 def screen(image, crop, out, ocr_langs, src, dst, translate_many):
-    from PIL import Image, ImageOps
+    from PIL import Image
+    from concurrent.futures import ThreadPoolExecutor
     img = Image.open(image).convert("RGB")
     if crop:
         x, y, w, h = crop
         img = img.crop((x, y, x + w, y + h))
     img.save(out)
-    # OCR works better on larger, high-contrast text
+    # OCR works better on larger text with a margin around it
     scale = 3 if img.height < 150 else 2 if img.height < 500 else 1
-    variants = [ImageOps.autocontrast(img.convert("L"))]
-    # Subtitles are usually white or yellow with a dark outline: keep only those pixels as black-on-white text.
-    rgb = img.convert("RGB")
-    bands = rgb.split()
-    white = Image.merge("RGB", [b.point(lambda v: 255 if v >= 215 else 0) for b in bands]).convert("L").point(lambda v: 0 if v == 255 else 255)
-    yellow_r = bands[0].point(lambda v: 255 if v >= 200 else 0)
-    yellow_g = bands[1].point(lambda v: 255 if v >= 190 else 0)
-    yellow_b = bands[2].point(lambda v: 255 if v < 150 else 0)
-    from PIL import ImageChops
-    yellow = ImageChops.multiply(ImageChops.multiply(yellow_r, yellow_g), yellow_b).point(lambda v: 0 if v == 255 else 255)
-    variants += [white, yellow]
     langs = available_langs(ocr_langs)
-    best, best_score = [], -1.0
+    langsets = [langs] + [l for l in langs.split("+") if "+" in langs]  # all together, then each alone
+    jobs = []
     with tempfile.TemporaryDirectory() as tmp:
-        for i, work in enumerate(variants):
+        for vname, work in build_variants(img):
             if scale > 1:
                 work = work.resize((img.width * scale, img.height * scale), Image.LANCZOS)
-            p = Path(tmp) / f"ocr{i}.png"
+            work = pad(work, 24 * scale)
+            p = Path(tmp) / f"{vname}.png"
             work.save(p)
-            blocks, score = run_ocr(p, langs, img.height < 200)
-            if score > best_score:
-                best, best_score = blocks, score
-        blocks = best
+            for ls in langsets:
+                jobs.append((p, ls))
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            results = list(pool.map(lambda j: run_ocr(j[0], j[1], img.height < 200), jobs))
+    best, best_score = [], -1.0
+    for blocks, score in results:
+        if score > best_score:
+            best, best_score = blocks, score
+    blocks = best
+    off = 24 * scale
     for b in blocks:
+        b["x"], b["y"] = b["x"] - off, b["y"] - off
         for k in ("x", "y", "w", "h"):
             b[k] = round(b[k] / scale)
+        b["text"] = clean(b["text"])
+    blocks = [b for b in blocks if b["text"]]
     translated, source = translate_many([b["text"] for b in blocks], src, dst) if blocks else ([], src)
     for b, t in zip(blocks, translated):
         b["translated"] = t
