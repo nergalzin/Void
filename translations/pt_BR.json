@@ -1263,5 +1263,14 @@
   "Save and apply": "Salvar e aplicar",
   "Save or discard the changes first": "Salve ou descarte as alterações antes",
   "The automatic mode can't be deleted": "O modo automático não pode ser excluído",
-  "The fan already follows this": "A ventoinha já segue esta opção"
+  "The fan already follows this": "A ventoinha já segue esta opção",
+  "Detect language": "Detectar idioma",
+  "Translation failed. Try a language pair you have installed.": "A tradução falhou. Tente um par de idiomas que esteja instalado.",
+  "Translating...": "Traduzindo...",
+  "Offline translator not installed": "Tradutor offline não instalado",
+  "Translates on this PC with no internet: your text never leaves the computer. The setup downloads the language packs once (about 150 MB for the engine plus roughly 80 MB per translation direction) into your user folder and needs no sudo.": "Traduz neste PC, sem internet: o seu texto nunca sai do computador. A instalação baixa os pacotes de idioma uma única vez e não precisa de sudo.",
+  "Install (Portuguese)": "Instalar (português)",
+  "Offline translation tab: nothing you type leaves this PC. The tab offers a one-click install of the language packs the first time it opens.": "Aba de tradução offline: nada do que você digita sai deste PC. Na primeira vez, a aba oferece a instalação dos pacotes de idioma com um clique.",
+  "Offline Translator tab": "Aba do Tradutor offline",
+  "Offline Translator": "Tradutor offline"
 }

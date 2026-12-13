@@ -759,6 +759,10 @@ Singleton {
 
             property JsonObject language: JsonObject {
                 property string ui: "auto" // UI language. "auto" for system locale, or specific language code like "zh_CN", "en_US"
+                property JsonObject translator: JsonObject {
+                    property string sourceLanguage: "auto" // "auto" detects the language offline
+                    property string targetLanguage: "en" // code of an installed language (scripts/translate)
+                }
             }
 
             property JsonObject launcher: JsonObject {
@@ -910,6 +914,10 @@ Singleton {
             }
 
             property JsonObject sidebar: JsonObject {
+                property JsonObject translator: JsonObject {
+                    property bool enable: false // offline Translator tab in the left sidebar
+                    property int delay: 300 // ms after the last keystroke before translating
+                }
                 property list<string> sectionOrder: ["banner", "quickToggles", "sliders", "media", "notifications", "bottom", "audioMixer"]
                 property bool banner: true
                 property bool bottomGroup: true
