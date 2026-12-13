@@ -11,10 +11,10 @@ if [ ! -x "$DIR/venv/bin/python" ]; then
     echo "Creating the private Python environment in $DIR/venv ..."
     if command -v uv >/dev/null 2>&1; then
         uv venv -q --python 3.12 "$DIR/venv"
-        uv pip install -q -p "$DIR/venv/bin/python" ctranslate2 sentencepiece langdetect numpy
+        uv pip install -q -p "$DIR/venv/bin/python" ctranslate2 sentencepiece langdetect numpy pillow
     else
         python3 -m venv "$DIR/venv"
-        "$DIR/venv/bin/pip" install -q ctranslate2 sentencepiece langdetect numpy
+        "$DIR/venv/bin/pip" install -q ctranslate2 sentencepiece langdetect numpy pillow
     fi
 fi
 VOID_TRANSLATE_DIR="$DIR" "$DIR/venv/bin/python" "$HERE/translate.py" install "${LANGS[@]}"

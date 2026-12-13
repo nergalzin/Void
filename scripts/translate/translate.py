@@ -9,9 +9,12 @@ every socket, so no text can leave the machine even by accident.
   translate.py install pt es        # downloads en<->pt and en<->es
   translate.py list                 # installed languages, one "code<TAB>name" per line
   translate.py translate --from auto --to pt < text
+  translate.py screen --image shot.png --crop x,y,w,h --out crop.png --to pt   # OCR + translate, JSON
 """
-import argparse, json, os, re, shutil, socket, sys, tempfile, zipfile
+import sys as _sys, argparse, json, os, re, shutil, socket, sys, tempfile, zipfile
 from pathlib import Path
+
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 DATA = Path(os.environ.get("VOID_TRANSLATE_DIR", Path.home() / ".local/share/void/translate"))
 MODELS = DATA / "models"
@@ -149,11 +152,41 @@ def cmd_translate(src, dst, text):
     print("\n".join(" ".join(r) for r in result), end="")
 
 
+def translate_many(texts, src, dst):
+    """Translate a list of independent texts. Returns (translations, detected source)."""
+    have = installed()
+    joined = " ".join(texts)
+    if src == "auto":
+        try:
+            from langdetect import detect, DetectorFactory
+            DetectorFactory.seed = 0
+            guess = detect(joined).split("-")[0]
+        except Exception:
+            guess = "en"
+        src = guess if any(guess in (a, b) for a, b in have) else "en"
+    if src == dst:
+        return list(texts), src
+    if (src, dst) in have:
+        route = [(src, dst)]
+    elif (src, "en") in have and ("en", dst) in have:
+        route = [(src, "en"), ("en", dst)]
+    else:
+        sys.exit(f"no installed model for {src} -> {dst}")
+    chunks = list(texts)
+    for pair in route:
+        chunks = translate_chunks(chunks, pair)
+    return chunks, src
+
+
 def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("install"); i.add_argument("codes", nargs="+")
     sub.add_parser("list")
+    sc = sub.add_parser("screen")
+    sc.add_argument("--image", required=True); sc.add_argument("--out", required=True)
+    sc.add_argument("--crop", help="x,y,w,h in image pixels"); sc.add_argument("--ocr-langs", default="por+eng")
+    sc.add_argument("--from", dest="src", default="auto"); sc.add_argument("--to", dest="dst", required=True)
     t = sub.add_parser("translate"); t.add_argument("--from", dest="src", default="auto"); t.add_argument("--to", dest="dst", required=True)
     a = ap.parse_args()
     if a.cmd == "install":
@@ -162,6 +195,10 @@ def main():
         block_network()
         if a.cmd == "list":
             cmd_list()
+        elif a.cmd == "screen":
+            import screen
+            crop = tuple(int(v) for v in a.crop.split(",")) if a.crop else None
+            screen.screen(a.image, crop, a.out, a.ocr_langs, a.src, a.dst, translate_many)
         else:
             cmd_translate(a.src, a.dst, sys.stdin.read())
 
