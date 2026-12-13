@@ -66,6 +66,9 @@ Everything else (bar, widgets, wallpapers, Hyprland settings, presets…) comes 
 
 <div align="center">
 
+
+| 🌐 Offline Translator tab | 🔠 Screen Translator: text of a window | 🔠 Screen Translator: subtitle |
+| ![Translator tab](screenshots/void/translator-tab.webp) | ![Screen Translator on a window](screenshots/void/screen-translator-ui.webp) | ![Screen Translator on a subtitle](screenshots/void/screen-translator-subtitle.webp) |
 | ⌨️ Keybind cheat sheet (`Super + /`) |
 |:---:|
 | ![Keybind cheat sheet](screenshots/void/cheatsheet-keybinds.webp) |
@@ -208,6 +211,38 @@ bash ~/.config/quickshell/Void/scripts/sddm/uninstall.sh
 
 This removes the helper and the sudoers rule. To also restore the original look: `sudo cp /usr/share/sddm/themes/corners/theme.conf.orig /usr/share/sddm/themes/corners/theme.conf`.
 
+### 🌐 Offline translator (optional)
+
+Powers the left-sidebar **Translator** tab and the **Screen Translator**. Everything runs on your PC: while translating, the script blocks every network socket, so nothing you type or capture can leave the computer.
+
+**Install** (once, no `sudo`, nothing is installed system-wide):
+
+1. Turn it on in *Settings › Interface › Left Sidebar* (**Offline Translator tab** and, for the screenshot tool, **Screen Translator (offline)**).
+2. Open the **Translator** tab and press **Install (Brazilian Portuguese)**, or run it yourself:
+
+```bash
+bash ~/.config/quickshell/Void/scripts/translate/setup.sh pb        # Brazilian Portuguese (code pb) + English
+bash ~/.config/quickshell/Void/scripts/translate/setup.sh pb fr de  # more languages
+```
+
+It creates a private Python environment in `~/.local/share/void/translate` (about 150 MB: `ctranslate2`, `sentencepiece`, `langdetect`, `numpy`, `pillow`) and downloads the [Argos Translate](https://github.com/argosopentech/argos-translate) packs once (about 80 MB per direction). `pt` is European Portuguese, `pb` is Brazilian. Spanish to English uses an old package format that is not supported yet.
+
+**Screen Translator:** needs `tesseract` and the data of the languages you read, e.g. `sudo pacman -S tesseract tesseract-data-por tesseract-data-eng`. Press `Super + Shift + S`, choose **Translate text**, select the region. It reads clean text (sites, windows, documents) well; subtitles over video are hit and miss. Pause the video first. To bind it to a key, add this to your Hyprland keybinds (this fork's author uses `Super + Shift + Y`):
+
+```lua
+hl.bind("SUPER + SHIFT + Y", hl.dsp.global("quickshell:regionTranslate"), { description = "Utilities: Translate text on screen (offline)" })
+```
+
+**Update:** *Update Void* / `git pull` updates the scripts. To add or refresh a language, run `setup.sh <code>` again.
+
+**Uninstall:**
+
+```bash
+rm -rf ~/.local/share/void/translate
+```
+
+Then remove the keybind line (if you added one) and turn the two options off in *Settings › Interface*.
+
 ### 🔄 Updating
 
 *Settings › About › Update Dots* re-downloads this repository into the folder the shell is running from and restarts it. Or manually:
@@ -221,13 +256,14 @@ cd ~/.config/quickshell/Void && git pull
 1. If you made this fork your default shell, put the previous `qsConfig` value (`ii` or `end4-pC`) back in `~/.config/hypr/hyprland/variables.lua` and run `hyprctl reload`.
 2. If you installed the login-screen helper, remove it **before** deleting the folder: `bash ~/.config/quickshell/Void/scripts/sddm/uninstall.sh`.
 3. If you removed the two `wl-paste ... --watch ... cliphist store` lines from Hyprland's `execs.lua` (the fork records the clipboard history itself), put them back, or the clipboard history stops being recorded.
-4. Stop the shell and delete the folder:
+4. If you installed the offline translator, delete its data: `rm -rf ~/.local/share/void/translate` (and remove the Screen Translator keybind line you added, if any).
+5. Stop the shell and delete the folder:
 
 ```bash
 killall qs; rm -rf ~/.config/quickshell/Void
 ```
 
-5. Start the shell you want to use again: `qs -c ii > /dev/null 2>&1 & disown` (or `end4-pC`).
+6. Start the shell you want to use again: `qs -c ii > /dev/null 2>&1 & disown` (or `end4-pC`).
 
 Your settings live in `~/.config/illogical-impulse/config.json`, which `ii` and `end4-pC` share, so leave it where it is.
 

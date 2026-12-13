@@ -163,6 +163,11 @@ Item {
         return name ? (code === "auto" ? name : name + " (" + code + ")") : code;
     }
 
+    // Short name for the buttons (the list in the dialog keeps the code to tell packs apart)
+    function languageName(code) {
+        return root.languageNames[code] ?? code;
+    }
+
     function labelToCode(label) {
         const m = /\(([^()]+)\)$/.exec(label);
         if (m) return m[1];
@@ -226,7 +231,7 @@ Item {
 
             LanguageSelectorButton {
                 id: sourceLanguageButton
-                displayText: root.languageLabel(root.sourceLanguage)
+                displayText: root.languageName(root.sourceLanguage)
                 buttonColor: Appearance.colors.colSecondaryContainer
                 onClicked: root.showLanguageSelectorDialog(false)
             }
@@ -249,7 +254,7 @@ Item {
 
             LanguageSelectorButton {
                 id: targetLanguageButton
-                displayText: root.languageLabel(root.targetLanguage)
+                displayText: root.languageName(root.targetLanguage)
                 buttonColor: Appearance.colors.colPrimaryContainer
                 onClicked: root.showLanguageSelectorDialog(true)
             }
