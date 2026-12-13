@@ -284,6 +284,7 @@ ContentPage {
                 ConfigSelectionArray {
                     text: Translation.tr("Widget spacing")
                     icon: "space_bar"
+                    textOnlyWhenActive: true
                     currentValue: Config.options.bar.vertical ? Config.options.bar.spacingPresetVertical : Config.options.bar.spacingPreset
                     onSelected: newValue => {
                         if (Config.options.bar.vertical) Config.options.bar.spacingPresetVertical = newValue;
