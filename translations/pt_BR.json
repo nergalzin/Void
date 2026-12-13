@@ -1272,5 +1272,16 @@
   "Install (Portuguese)": "Instalar (português)",
   "Offline translation tab: nothing you type leaves this PC. The tab offers a one-click install of the language packs the first time it opens.": "Aba de tradução offline: nada do que você digita sai deste PC. Na primeira vez, a aba oferece a instalação dos pacotes de idioma com um clique.",
   "Offline Translator tab": "Aba do Tradutor offline",
-  "Offline Translator": "Tradutor offline"
+  "Offline Translator": "Tradutor offline",
+  "Translate text (offline)": "Traduzir texto (offline)",
+  "Reading and translating...": "Lendo e traduzindo...",
+  "No text found in this region.": "Nenhum texto encontrado nesta região.",
+  "Offline translator not installed. Open the Translator tab in the left sidebar to install it.": "Tradutor offline não instalado. Abra a aba Tradutor na barra lateral esquerda para instalá-lo.",
+  "No installed translation model for this language pair.": "Não há modelo de tradução instalado para este par de idiomas.",
+  "Translation failed.": "A tradução falhou.",
+  "Screen Translator (offline)": "Tradutor de tela (offline)",
+  "Screen Translator": "Tradutor de tela",
+  "Adds a \"Translate text\" button to the screenshot region selector. The text in the region is read with tesseract and translated on this PC; nothing is sent anywhere. Needs the offline translator installed (Translator tab) and the tesseract language data of the languages you read (e.g. tesseract-data-por).": "Adiciona um botão \"Traduzir texto\" ao seletor de região de captura. O texto da região é lido com o tesseract e traduzido neste PC; nada é enviado para fora. Precisa do tradutor offline instalado (aba Tradutor) e dos dados de idioma do tesseract dos idiomas que você lê (ex.: tesseract-data-por).",
+  "OCR languages, e.g. por+eng": "Idiomas do OCR, ex.: por+eng",
+  "OCR languages (por+eng)": "Idiomas do OCR (por+eng)"
 }

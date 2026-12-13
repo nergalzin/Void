@@ -33,7 +33,8 @@ Toolbar {
     readonly property var screenshotActions: [
         {"icon": "content_copy", "tip": Translation.tr("Copy to clipboard (right click to annotate)"), "action": RegionSelection.SnipAction.Copy},
         {"icon": "edit", "tip": Translation.tr("Annotate"), "action": RegionSelection.SnipAction.Edit},
-        {"icon": "document_scanner", "tip": Translation.tr("Recognize text"), "action": RegionSelection.SnipAction.CharRecognition}
+        {"icon": "document_scanner", "tip": Translation.tr("Recognize text"), "action": RegionSelection.SnipAction.CharRecognition},
+        ...(Config.options.screenTranslator.enable ? [{"icon": "translate", "tip": Translation.tr("Translate text (offline)"), "action": RegionSelection.SnipAction.Translate}] : [])
     ]
 
     function targetIndex() {

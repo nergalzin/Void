@@ -18,7 +18,8 @@ Singleton {
         Edit,
         CharRecognition,
         Record,
-        RecordWithSound
+        RecordWithSound,
+        Translate // handled by ScreenTranslator, not by a shell command
     }
 
     function getCommand(x, y, width, height, screenshotPath, action, saveDir = "", systemAudio = false, microphone = false) {

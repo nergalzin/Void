@@ -56,6 +56,13 @@ Scope {
         GlobalStates.regionSelectorOpen = true
     }
 
+    function translate() {
+        if (!Config.options.screenTranslator.enable) return
+        root.action = RegionSelection.SnipAction.Translate
+        root.selectionMode = RegionSelection.SelectionMode.RectCorners
+        GlobalStates.regionSelectorOpen = true
+    }
+
     function record() {
         if (Persistent.states.record.enable) {
             Quickshell.execDetached([Directories.recordScriptPath]);
@@ -86,6 +93,9 @@ Scope {
         function ocr() {
             root.ocr()
         }
+        function translate() {
+            root.translate()
+        }
         function record() {
             root.record()
         }
@@ -98,6 +108,11 @@ Scope {
         name: "regionScreenshot"
         description: "Takes a screenshot of the selected region"
         onPressed: root.screenshot()
+    }
+    CompositorGlobalShortcut {
+        name: "regionTranslate"
+        description: "Translates the text in the selected region (offline)"
+        onPressed: root.translate()
     }
     CompositorGlobalShortcut {
         name: "regionOcr"

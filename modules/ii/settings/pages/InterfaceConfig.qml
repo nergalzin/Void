@@ -334,6 +334,116 @@ ContentPage {
                     }
                 }
             }
+
+
+            ContentSubsection {
+                title: Translation.tr("Translator")
+                tooltip: Translation.tr("Offline translation tab: nothing you type leaves this PC. The tab offers a one-click install of the language packs the first time it opens.")
+
+                ConfigSwitch {
+                    buttonIcon: "translate"
+                    text: Translation.tr("Offline Translator tab")
+                    checked: Config.options.sidebar.translator.enable
+                    onCheckedChanged: { Config.options.sidebar.translator.enable = checked; }
+                }
+                ConfigSwitch {
+                    buttonIcon: "document_scanner"
+                    text: Translation.tr("Screen Translator (offline)")
+                    checked: Config.options.screenTranslator.enable
+                    onCheckedChanged: { Config.options.screenTranslator.enable = checked; }
+                    StyledToolTip {
+                        text: Translation.tr("Adds a \"Translate text\" button to the screenshot region selector. The text in the region is read with tesseract and translated on this PC; nothing is sent anywhere. Needs the offline translator installed (Translator tab) and the tesseract language data of the languages you read (e.g. tesseract-data-por).")
+                    }
+                }
+                ConfigTextArea {
+                    Layout.fillWidth: true
+                    fieldWidth: 250
+                    buttonIcon: "language"
+                    text: Translation.tr("OCR languages (por+eng)")
+                    placeholderText: "por+eng"
+                    enabled: Config.options.screenTranslator.enable
+                    value: Config.options.screenTranslator.ocrLanguages
+                    onValueChanged: {
+                        if (value.trim() !== "" && value !== Config.options.screenTranslator.ocrLanguages)
+                            Config.options.screenTranslator.ocrLanguages = value.trim();
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Anime image sources (booru accounts)")
+                tooltip: Translation.tr("Saved in config.json. Gelbooru requires a user ID and API key; Danbooru credentials are optional; Zerochan only needs a username.")
+                enabled: Config.options.policies.weeb !== 0
+
+                GroupedList {
+                    Layout.fillWidth: true
+                ConfigTextArea {
+                    id: zerochan_usernameField
+                    Layout.fillWidth: true
+                    fieldWidth: 250
+                    buttonIcon: "person"
+                    text: Translation.tr("Zerochan username")
+                    placeholderText: "[unset]"
+                    value: Config.options.sidebar.booru.zerochan.username
+                    onValueChanged: {
+                        if (value !== Config.options.sidebar.booru.zerochan.username)
+                            Config.options.sidebar.booru.zerochan.username = value.trim();
+                    }
+                }
+                ConfigTextArea {
+                    id: gelbooru_userIdField
+                    Layout.fillWidth: true
+                    fieldWidth: 250
+                    buttonIcon: "badge"
+                    text: Translation.tr("Gelbooru user ID")
+                    placeholderText: "user_id"
+                    value: Config.options.sidebar.booru.gelbooru.userId
+                    onValueChanged: {
+                        if (value !== Config.options.sidebar.booru.gelbooru.userId)
+                            Config.options.sidebar.booru.gelbooru.userId = value.trim();
+                    }
+                }
+                ConfigTextArea {
+                    id: gelbooru_apiKeyField
+                    Layout.fillWidth: true
+                    fieldWidth: 250
+                    buttonIcon: "key"
+                    text: Translation.tr("Gelbooru API key")
+                    placeholderText: "api_key"
+                    value: Config.options.sidebar.booru.gelbooru.apiKey
+                    onValueChanged: {
+                        if (value !== Config.options.sidebar.booru.gelbooru.apiKey)
+                            Config.options.sidebar.booru.gelbooru.apiKey = value.trim();
+                    }
+                }
+                ConfigTextArea {
+                    id: danbooru_usernameField
+                    Layout.fillWidth: true
+                    fieldWidth: 250
+                    buttonIcon: "person"
+                    text: Translation.tr("Danbooru username")
+                    placeholderText: "optional"
+                    value: Config.options.sidebar.booru.danbooru.username
+                    onValueChanged: {
+                        if (value !== Config.options.sidebar.booru.danbooru.username)
+                            Config.options.sidebar.booru.danbooru.username = value.trim();
+                    }
+                }
+                ConfigTextArea {
+                    id: danbooru_apiKeyField
+                    Layout.fillWidth: true
+                    fieldWidth: 250
+                    buttonIcon: "key"
+                    text: Translation.tr("Danbooru API key")
+                    placeholderText: "optional"
+                    value: Config.options.sidebar.booru.danbooru.apiKey
+                    onValueChanged: {
+                        if (value !== Config.options.sidebar.booru.danbooru.apiKey)
+                            Config.options.sidebar.booru.danbooru.apiKey = value.trim();
+                    }
+                }
+                }
+            }
         }
 
         ContentSection {

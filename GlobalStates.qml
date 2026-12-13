@@ -22,6 +22,9 @@ Singleton {
     property bool mediaControlsOpen: false
     property bool osdBrightnessOpen: false
     property bool settingsOpen: false
+
+    // Set by the region selector when "Translate" is chosen: {screen, x, y, w, h, scale, path}
+    property var screenTranslateRequest: null
     property bool osdVolumeOpen: false
     property bool oskOpen: false
     property bool overlayOpen: false

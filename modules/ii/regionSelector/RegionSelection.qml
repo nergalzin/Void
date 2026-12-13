@@ -28,7 +28,7 @@ PanelWindow {
 
     // Modes
     // TODO: Ask: sidebar AI
-    enum SnipAction { Copy, Edit, CharRecognition, Record, RecordWithSound }
+    enum SnipAction { Copy, Edit, CharRecognition, Record, RecordWithSound, Translate }
     enum SelectionMode { RectCorners, Circle, ScreenTarget }
     enum Phase { Select, Post }
     property var action: RegionSelection.SnipAction.Copy
@@ -265,6 +265,8 @@ PanelWindow {
                 return ScreenshotAction.Action.Record;
             case RegionSelection.SnipAction.RecordWithSound:
                 return ScreenshotAction.Action.RecordWithSound;
+            case RegionSelection.SnipAction.Translate:
+                return ScreenshotAction.Action.Translate;
             default:
                 console.warn("[Region Selector] Unknown snip action, skipping snip.");
                 root.dismiss();
@@ -291,6 +293,18 @@ PanelWindow {
             root.action = RegionSelection.SnipAction.Edit;
         }
         
+        if (root.action === RegionSelection.SnipAction.Translate) {
+            // The ScreenTranslator reads, translates and draws the result over the frozen screenshot
+            GlobalStates.screenTranslateRequest = {
+                screen: root.screen,
+                x: root.regionX, y: root.regionY, w: root.regionWidth, h: root.regionHeight,
+                scale: root.monitorScale,
+                path: root.screenshotPath
+            };
+            root.dismiss();
+            return;
+        }
+
         const screenshotDir = Config.options.screenSnip.savePath !== "" ? //
             Config.options.screenSnip.savePath : "";
         var screenshotAction = root.getScreenshotAction();

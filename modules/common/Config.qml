@@ -757,6 +757,11 @@ Singleton {
                 }
             }
 
+            property JsonObject screenTranslator: JsonObject {
+                property bool enable: false // adds "Translate text" to the region selector (Super+Shift+S) and an IPC / shortcut
+                property string ocrLanguages: "por+eng" // tesseract language codes; only the installed ones are used
+            }
+
             property JsonObject language: JsonObject {
                 property string ui: "auto" // UI language. "auto" for system locale, or specific language code like "zh_CN", "en_US"
                 property JsonObject translator: JsonObject {
